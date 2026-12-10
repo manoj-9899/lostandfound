@@ -32,7 +32,7 @@ export default function LandingPage() {
           <div className="grid grid-cols-1 items-stretch gap-10 lg:grid-cols-12 lg:gap-12">
             <div className="flex flex-col justify-center lg:col-span-7">
               <p className="text-sm font-medium text-blue-700">
-                Single-Campus Lost &amp; Found Registry
+                Tamper-evident campus lost &amp; found verification.
               </p>
 
               <h1 className="mt-3 max-w-2xl font-display text-3xl font-bold tracking-tight text-slate-900 text-balance sm:text-4xl lg:text-5xl lg:leading-[1.12]">
@@ -40,7 +40,7 @@ export default function LandingPage() {
               </h1>
 
               <p className="mt-5 max-w-xl text-base leading-relaxed text-slate-600">
-                LostLink connects students, faculty, and campus administrators in
+                CampusLedger connects students, faculty, and campus administrators in
                 one reliable workflow. Personal data stays private off-chain in
                 SQLite, while authorized administrators maintain tamper-evident
                 records on the campus blockchain.
@@ -77,7 +77,7 @@ export default function LandingPage() {
             <div className="lg:col-span-5">
               <div className="ll-card h-full rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-7">
                 <h2 className="font-display text-base font-semibold text-slate-900">
-                  How LostLink Works
+                  How CampusLedger Works
                 </h2>
                 <p className="mt-1 text-sm text-slate-600">
                   Clear separation between everyday campus use and registrar verification.

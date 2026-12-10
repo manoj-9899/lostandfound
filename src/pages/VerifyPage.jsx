@@ -146,7 +146,7 @@ export default function VerifyPage() {
           Verify Campus Item Record
         </h1>
         <p className="max-w-2xl text-sm leading-relaxed text-slate-600">
-          Scan a LostLink QR code or enter an Item Code to check permitted
+          Scan a CampusLedger QR code or enter an Item Code to check permitted
           public item details and compare its live SHA-256 fingerprint against
           the campus blockchain.
         </p>
@@ -266,7 +266,7 @@ export default function VerifyPage() {
                 </strong>{' '}
                 Recomputes the canonical SHA-256 fingerprint of public item
                 details and verifies it directly against the immutable{' '}
-                <span className="font-mono">LostLinkRegistry</span> contract.
+                <span className="font-mono">CampusLedgerRegistry</span> contract.
               </p>
             </div>
             <div className="flex items-start gap-2.5">
@@ -556,7 +556,7 @@ export default function VerifyPage() {
 
                 <div className="sm:col-span-2">
                   <dt className="text-slate-500">
-                    Immutable On-Chain Record Hash (LostLinkRegistry)
+                    Immutable On-Chain Record Hash (CampusLedgerRegistry)
                   </dt>
                   <dd
                     className={`mt-1 font-mono text-[11px] break-all ${

@@ -34,7 +34,7 @@ export function errorHandler(err, _req, res, _next) {
       : 500;
 
   if (statusCode >= 500) {
-    console.error('[LostLink API Error]', err.message);
+    console.error('[CampusLedger API Error]', err.message);
   }
 
   return res.status(statusCode).json({

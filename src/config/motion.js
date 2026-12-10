@@ -1,5 +1,5 @@
 /**
- * Unified LostLink Motion System Tokens
+ * Unified CampusLedger Motion System Tokens
  *
  * Shared across CSS primitives (src/index.css) and Motion React components
  * (src/components/common/MotionPrimitives.jsx) so every page and interaction

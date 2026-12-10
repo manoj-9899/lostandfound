@@ -159,7 +159,7 @@ export default function WorkspaceHeader() {
             to="/"
             className="font-medium text-slate-500 hover:text-slate-900 whitespace-nowrap transition-colors"
           >
-            LostLink
+            CampusLedger
           </Link>
           {meta.breadcrumbs.map((crumb, index) => {
             const isLast = index === meta.breadcrumbs.length - 1;

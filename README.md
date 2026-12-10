@@ -1,16 +1,16 @@
-# LostLink
+# CampusLedger
 
-**Campus Lost & Found with tamper-evident blockchain accountability — without forcing students to touch a crypto wallet.**
+**Tamper-evident campus lost & found verification.**
 
-LostLink pairs a familiar campus web app for students and faculty with an immutable Ethereum/Hardhat smart contract (`LostLinkRegistry.sol`) operated solely by authorized Campus Administrators. Personal data and private ownership proofs stay strictly off-chain in SQLite, while SHA-256 item fingerprints, claim decisions, and physical handovers are anchored on-chain and publicly verifiable via QR code.
+CampusLedger pairs a familiar campus web app for students and faculty with an immutable Ethereum/Hardhat smart contract (`CampusLedgerRegistry.sol`) operated solely by authorized Campus Administrators. Personal data and private ownership proofs stay strictly off-chain in SQLite, while SHA-256 item fingerprints, claim decisions, and physical handovers are anchored on-chain and publicly verifiable via QR code.
 
 ---
 
-## Why LostLink?
+## Why CampusLedger?
 
 Traditional campus lost-and-found spreadsheets or portals are easy to tamper with, while pure Web3 apps fail in real college environments because students don't want to install MetaMask or pay gas fees just to report a lost calculator.
 
-**LostLink bridges both worlds:**
+**CampusLedger bridges both worlds:**
 - **Students & Faculty:** Sign in with a normal college email and password — **no MetaMask, no tokens, no gas fees**.
 - **Campus Administrators:** Connect **MetaMask** to sign tamper-evident item registrations, claim approvals/rejections, and confirmed desk handovers on-chain.
 - **Anyone on Campus:** Scan an item's **QR tag** (with no login or wallet required) to check whether the database record still matches its immutable on-chain SHA-256 fingerprint.
@@ -77,11 +77,11 @@ npm run chain:compile
   ```bash
   npm run chain:node
   ```
-- **Terminal 2 — Deploy `LostLinkRegistry.sol`:**
+- **Terminal 2 — Deploy `CampusLedgerRegistry.sol`:**
   ```bash
   npm run chain:deploy
   ```
-- **Terminal 3 — Start LostLink (Frontend + Express API at `http://localhost:3000`):**
+- **Terminal 3 — Start CampusLedger (Frontend + Express API at `http://localhost:3000`):**
   ```bash
   npm run dev
   ```

@@ -1,6 +1,6 @@
-# LostLink — Blockchain-Based Campus Lost & Found Management System
+# CampusLedger — Tamper-Evident Campus Lost & Found Verification
 
-LostLink is a single-campus Lost & Found management web application that pairs a practical, zero-crypto everyday workflow for students and faculty with a tamper-evident Ethereum/Hardhat smart contract registry (`LostLinkRegistry.sol`) managed exclusively by authorized Campus Administrators.
+CampusLedger is a single-campus Lost & Found management web application that pairs a practical, zero-crypto everyday workflow for students and faculty with a tamper-evident Ethereum/Hardhat smart contract registry (`CampusLedgerRegistry.sol`) managed exclusively by authorized Campus Administrators.
 
 Personal data and private ownership proof stay strictly off-chain in SQLite, while SHA-256 item fingerprints, salted decision commitments, handover hashes, and status transitions are anchored on-chain and publicly verifiable via QR codes without requiring login or MetaMask.
 
@@ -45,7 +45,7 @@ Personal data and private ownership proof stay strictly off-chain in SQLite, whi
 | **Database & Storage** | SQLite (`better-sqlite3` WAL mode), `multer` | Off-chain relational data, public `/uploads`, private `/private_uploads` |
 | **Auth & Crypto** | `bcryptjs` (12 rounds), `jsonwebtoken` (`HS256`), Node `crypto` | Password hashing, revocable JWTs, canonical SHA-256 fingerprints |
 | **QR Generation** | `qrcode` | Printable PNG and data-URL verification QR tags |
-| **Blockchain** | Solidity `0.8.24`, Hardhat `2.22.18`, Chai | Local EVM network (`Chain ID: 31337`) and `LostLinkRegistry` contract |
+| **Blockchain** | Solidity `0.8.24`, Hardhat `2.22.18`, Chai | Local EVM network (`Chain ID: 31337`) and `CampusLedgerRegistry` contract |
 
 ---
 
@@ -74,7 +74,7 @@ flowchart TB
     end
 
     subgraph Chain["Local Ethereum-Compatible Blockchain (Hardhat :8545)"]
-        SC["LostLinkRegistry.sol (Chain ID 31337)"]
+        SC["CampusLedgerRegistry.sol (Chain ID 31337)"]
     end
 
     SF -->|HTTPS/HTTP JSON + FormData| API
@@ -97,7 +97,7 @@ flowchart LR
     User["Student / Faculty"]
     Admin["Campus Administrator (MetaMask)"]
 
-    subgraph LostLink["LostLink Campus System"]
+    subgraph CampusLedger["CampusLedger Campus System"]
         UC1(["Register & Sign In (Email/Password)"])
         UC2(["Submit Lost / Found Report & Photo"])
         UC3(["Edit Report While PENDING_REVIEW"])
@@ -141,7 +141,7 @@ sequenceDiagram
     actor Finder as Student / Faculty
     participant API as Express API + SQLite
     actor Admin as Campus Admin (MetaMask)
-    participant Chain as LostLinkRegistry.sol
+    participant Chain as CampusLedgerRegistry.sol
     actor Owner as Claimant
     actor Public as Public QR Scanner
 
@@ -327,7 +327,7 @@ erDiagram
 
 ## 5. Smart Contract & Cryptographic Hashing
 
-The smart contract at [blockchain/contracts/LostLinkRegistry.sol](file:///home/manoj/Developer/lostandfound/blockchain/contracts/LostLinkRegistry.sol) implements a permissioned campus registry:
+The smart contract at [`blockchain/contracts/CampusLedgerRegistry.sol`](../blockchain/contracts/CampusLedgerRegistry.sol) implements a permissioned campus registry:
 
 - **Registrar Governance:** Deployer becomes `superAdmin` and initial authorized registrar (`registrars[msg.sender] = true`). Only `superAdmin` may call `authorizeRegistrar`, `revokeRegistrar`, or `transferSuperAdmin`.
 - **Lifecycle Functions (`onlyRegistrar`):**
@@ -350,8 +350,8 @@ The smart contract at [blockchain/contracts/LostLinkRegistry.sol](file:///home/m
 
 ### Privacy-Safe SHA-256 Fingerprints ([server/utils/hashHelper.js](file:///home/manoj/Developer/lostandfound/server/utils/hashHelper.js))
 
-- **Public Item Fingerprint (`lostlink-v1`):** `SHA256(JSON.stringify(["lostlink-v1", ITEM_CODE, REPORT_TYPE, title, category, description, location, dateOccurred, imageSha256]))` — recomputable anytime during public QR verification.
-- **Salted Decision/Handover/Closure Commitments (`lostlink-claim-v1`, `lostlink-handover-v1`, `lostlink-close-v1`):** Combined with a 16-byte random hex salt so on-chain hashes cannot be dictionary-attacked for claim IDs or outcomes.
+- **Public Item Fingerprint (`campus-ledger-v1`):** `SHA256(JSON.stringify(["campus-ledger-v1", ITEM_CODE, REPORT_TYPE, title, category, description, location, dateOccurred, imageSha256]))` — recomputable anytime during public QR verification.
+- **Salted Decision/Handover/Closure Commitments (`campus-ledger-claim-v1`, `campus-ledger-handover-v1`, `campus-ledger-close-v1`):** Combined with a 16-byte random hex salt so on-chain hashes cannot be dictionary-attacked for claim IDs or outcomes.
 
 ---
 
@@ -397,7 +397,7 @@ The smart contract at [blockchain/contracts/LostLinkRegistry.sol](file:///home/m
    ```bash
    npm run chain:node
    ```
-2. **Terminal 2 — Deploy `LostLinkRegistry` to the local node:**
+2. **Terminal 2 — Deploy `CampusLedgerRegistry` to the local node:**
    ```bash
    npm run chain:deploy
    ```
@@ -406,7 +406,7 @@ The smart contract at [blockchain/contracts/LostLinkRegistry.sol](file:///home/m
    ```bash
    EXTRA_REGISTRAR_ADDRESS=0xYourSecondAdminWallet npm run chain:deploy
    ```
-3. **Terminal 3 — Start the LostLink Express + Vite server (`http://localhost:3000`):**
+3. **Terminal 3 — Start the CampusLedger Express + Vite server (`http://localhost:3000`):**
    ```bash
    npm run dev
    ```
@@ -429,10 +429,10 @@ npm start
    - **New RPC URL:** `http://127.0.0.1:8545`
    - **Chain ID:** `31337`
    - **Currency Symbol:** `ETH`
-   *(Clicking **Connect & Verify MetaMask** in LostLink's **Admin Registrar Wallet** modal also prompts MetaMask to add/switch to this network automatically.)*
+   *(Clicking **Connect & Verify MetaMask** in CampusLedger's **Admin Registrar Wallet** modal also prompts MetaMask to add/switch to this network automatically.)*
 2. Import Hardhat **Account #0** (the `superAdmin` contract deployer printed when `npm run chain:node` starts, address `0xf39Fd6e51aad88F6F4ce6aB8827279cffFb92266`) using the deterministic local test private key printed in Terminal 1.
    > **Security warning:** Hardhat Account #0's key is publicly known and strictly for **local `localhost:8545` development/demos only**. Never send real funds or use it on public networks.
-3. Sign in to LostLink as **Admin**, open **Admin Registrar Wallet**, and click **Connect & Verify MetaMask** to sign the free one-time verification challenge.
+3. Sign in to CampusLedger as **Admin**, open **Admin Registrar Wallet**, and click **Connect & Verify MetaMask** to sign the free one-time verification challenge.
 
 ### Recovery After Restarting `npm run chain:node`
 
@@ -443,7 +443,7 @@ Every restart of `npm run chain:node` resets the ephemeral local blockchain back
    npm run chain:deploy
    ```
 2. In **MetaMask**: open menu (`⋮`) → **Settings** → **Advanced** → **Clear activity tab data** (clears cached nonces only; preserves accounts).
-3. Refresh the LostLink Admin page so it loads the new contract address from `/api/blockchain/config`.
+3. Refresh the CampusLedger Admin page so it loads the new contract address from `/api/blockchain/config`.
 4. If an item's transaction was mined before the server updated SQLite, click **Sync** on that item in **Review Reports** (`/admin/items`) to reconcile SQLite with live contract state.
 
 ---
@@ -532,7 +532,7 @@ Follow this step-by-step sequence during live evaluation:
 1. **Pre-Demo Startup (Before Presenting):**
    - Terminal 1: `npm run chain:node`
    - Terminal 2: `npm run chain:deploy`
-   - Initialize & seed clean data: `rm -f server/data/lostlink.db* && npm run db:init && npm run db:seed`
+   - Initialize & seed clean data: `rm -f server/data/campus-ledger.db* && npm run db:init && npm run db:seed`
    - Terminal 3: `npm run dev`
    - Open `http://localhost:3000` in the presenter browser (with MetaMask unlocked on `Hardhat Local` Account #0).
 2. **Step 1 — Public Landing & Unified Lifecycle (`/`):**
@@ -549,6 +549,6 @@ Follow this step-by-step sequence during live evaluation:
 7. **Step 6 — Public No-Login QR Verification & Live Tamper Detection (`/verify`):**
    - Sign out completely (or open an incognito window with **no login and no MetaMask**).
    - Scan the downloaded QR PNG via **Scan QR → Scan from Photo / Image** on `/verify` → observe **STATE: VERIFIED** with matching SHA-256 fingerprints and full blockchain history.
-   - *(Optional Tamper Demo)* Modify the item title directly in SQLite (`sqlite3 server/data/lostlink.db "UPDATE items SET title='Tampered Item' WHERE item_code='LL-2026-0001';"`), click **Re-Verify**, and show LostLink immediately flags **STATE: MISMATCHED** (`Tamper alert`).
+   - *(Optional Tamper Demo)* Modify the item title directly in SQLite (`sqlite3 server/data/campus-ledger.db "UPDATE items SET title='Tampered Item' WHERE item_code='LL-2026-0001';"`), click **Re-Verify**, and show CampusLedger immediately flags **STATE: MISMATCHED** (`Tamper alert`).
 8. **Step 7 — Show Automated Test Verification:**
    - Run `npm run test:all` in terminal to demonstrate all 5 automated test suites passing end-to-end.

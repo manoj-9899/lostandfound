@@ -2,7 +2,7 @@ const SAFE_ITEM_CODE = /^[A-Z]{2,6}-\d{4}-\d{3,8}$/i;
 const GENERIC_CODE = /^[A-Za-z0-9-]{3,32}$/;
 
 /**
- * Safely extracts a LostLink item code from a scanned QR payload.
+ * Safely extracts a CampusLedger item code from a scanned QR payload.
  * Accepts full http(s) URLs pointing to /verify/:itemCode, relative /verify/:itemCode
  * paths, or a direct item code string. Rejects unsafe schemes (e.g., javascript:).
  */

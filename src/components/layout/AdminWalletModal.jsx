@@ -187,7 +187,7 @@ export default function AdminWalletModal() {
                 </dd>
               </div>
               <div className="sm:col-span-2">
-                <dt className="text-slate-500">LostLinkRegistry Contract</dt>
+                <dt className="text-slate-500">CampusLedgerRegistry Contract</dt>
                 <dd className="font-mono text-[11px] text-slate-800 break-all">
                   {contractConfig?.contractAddress || 'Not deployed yet'}
                 </dd>
@@ -216,7 +216,7 @@ export default function AdminWalletModal() {
               </p>
               <p className="text-emerald-800">
                 Ownership was proven via signed single-use challenge and confirmed
-                against LostLinkRegistry.
+                against CampusLedgerRegistry.
               </p>
             </div>
           ) : (
@@ -272,7 +272,7 @@ export default function AdminWalletModal() {
               <p>
                 MetaMask is on Chain ID{' '}
                 <span className="font-mono font-semibold">{walletChainId}</span>.
-                LostLink uses Hardhat Local (Chain ID{' '}
+                CampusLedger uses Hardhat Local (Chain ID{' '}
                 <span className="font-mono font-semibold">
                   {contractConfig?.chainId || 31337}
                 </span>

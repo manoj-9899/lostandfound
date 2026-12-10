@@ -1,6 +1,6 @@
-# LostLink Smart Contract (`LostLinkRegistry.sol`)
+# CampusLedger Smart Contract (`CampusLedgerRegistry.sol`)
 
-This directory contains the standalone Solidity smart contract, Hardhat configuration, deployment script, and unit tests for **LostLink**.
+This directory contains the standalone Solidity smart contract, Hardhat configuration, deployment script, and unit tests for **CampusLedger**.
 
 ## Privacy & Access Control Model
 
@@ -38,7 +38,7 @@ Run all commands from the project root:
    ```
    This starts a local JSON-RPC node at `http://127.0.0.1:8545` (`Chain ID: 31337`) with 20 pre-funded test accounts.
 
-4. **Deploy `LostLinkRegistry` to your local Hardhat node (Terminal 2):**
+4. **Deploy `CampusLedgerRegistry` to your local Hardhat node (Terminal 2):**
    ```bash
    npm run chain:deploy
    ```
@@ -63,4 +63,4 @@ Follow these 3 quick steps after any local Hardhat node restart:
    - Open **MetaMask** and ensure the **Hardhat Local** network (`http://127.0.0.1:8545`, Chain ID `31337`) is selected.
    - Click the top-right menu (`⋮`) → **Settings** → **Advanced**.
    - Click **Clear activity tab data** (this clears cached nonces only—it never deletes your accounts or keys).
-3. **Refresh the LostLink Admin page** so it picks up the newly deployed contract address.
+3. **Refresh the CampusLedger Admin page** so it picks up the newly deployed contract address.

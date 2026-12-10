@@ -127,7 +127,7 @@ export function SidebarNavContent({ onNavigate }) {
             className="ll-btn ll-icon flex min-h-[44px] lg:min-h-[40px] items-center justify-center gap-2 rounded-xl lg:rounded-lg bg-blue-700 px-3 py-2 text-xs font-medium text-white hover:bg-blue-800"
           >
             <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span>Sign In to LostLink</span>
+            <span>Sign In to CampusLedger</span>
           </Link>
         )}
       </div>

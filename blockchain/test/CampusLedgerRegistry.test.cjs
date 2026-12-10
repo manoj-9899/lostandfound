@@ -23,7 +23,7 @@ async function expectRevert(txPromise, expectedReason) {
   }
 }
 
-describe('LostLinkRegistry Smart Contract', function () {
+describe('CampusLedgerRegistry Smart Contract', function () {
   let registry;
   let superAdmin;
   let registrar2;
@@ -32,27 +32,27 @@ describe('LostLinkRegistry Smart Contract', function () {
 
   const sampleItemCode = 'LL-2026-0001';
   const sampleRecordHash = ethers.sha256(
-    ethers.toUtf8Bytes('["lostlink-v1","LL-2026-0001","FOUND","Casio Calculator"]')
+    ethers.toUtf8Bytes('["campus-ledger-v1","LL-2026-0001","FOUND","Casio Calculator"]')
   );
   const tamperedRecordHash = ethers.sha256(
-    ethers.toUtf8Bytes('["lostlink-v1","LL-2026-0001","FOUND","Modified Title"]')
+    ethers.toUtf8Bytes('["campus-ledger-v1","LL-2026-0001","FOUND","Modified Title"]')
   );
   const sampleRejectHash = ethers.sha256(
-    ethers.toUtf8Bytes('["lostlink-claim-v1","LL-2026-0001","1","REJECTED","salt1"]')
+    ethers.toUtf8Bytes('["campus-ledger-claim-v1","LL-2026-0001","1","REJECTED","salt1"]')
   );
   const sampleApproveHash = ethers.sha256(
-    ethers.toUtf8Bytes('["lostlink-claim-v1","LL-2026-0001","2","APPROVED","salt2"]')
+    ethers.toUtf8Bytes('["campus-ledger-claim-v1","LL-2026-0001","2","APPROVED","salt2"]')
   );
   const sampleHandoverHash = ethers.sha256(
-    ethers.toUtf8Bytes('["lostlink-handover-v1","LL-2026-0001","2","salt3"]')
+    ethers.toUtf8Bytes('["campus-ledger-handover-v1","LL-2026-0001","2","salt3"]')
   );
   const sampleCloseHash = ethers.sha256(
-    ethers.toUtf8Bytes('["lostlink-close-v1","LL-2026-0002","EXPIRED","salt4"]')
+    ethers.toUtf8Bytes('["campus-ledger-close-v1","LL-2026-0002","EXPIRED","salt4"]')
   );
 
   beforeEach(async function () {
     [superAdmin, registrar2, ordinaryUser, thirdParty] = await ethers.getSigners();
-    const Factory = await ethers.getContractFactory('LostLinkRegistry');
+    const Factory = await ethers.getContractFactory('CampusLedgerRegistry');
     registry = await Factory.deploy();
     await registry.waitForDeployment();
   });

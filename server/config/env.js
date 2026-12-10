@@ -19,7 +19,7 @@ export const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '24h',
   dbPath: path.resolve(
     process.cwd(),
-    process.env.SQLITE_DB_PATH || 'server/data/lostlink.db'
+    process.env.SQLITE_DB_PATH || 'server/data/campus-ledger.db'
   ),
   uploadsDir: path.resolve(
     process.cwd(),
@@ -45,7 +45,7 @@ export const env = {
     ),
     artifactFile: path.resolve(
       process.cwd(),
-      'blockchain/artifacts/contracts/LostLinkRegistry.sol/LostLinkRegistry.json'
+      'blockchain/artifacts/contracts/CampusLedgerRegistry.sol/CampusLedgerRegistry.json'
     ),
   },
 };

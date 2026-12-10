@@ -105,7 +105,7 @@ export async function ensureHardhatNetwork(expectedChainId = 31337) {
         params: [
           {
             chainId: hexChainId,
-            chainName: 'Hardhat Local (LostLink)',
+            chainName: 'Hardhat Local (CampusLedger)',
             rpcUrls: ['http://127.0.0.1:8545'],
             nativeCurrency: {
               name: 'Ethereum',
@@ -136,7 +136,7 @@ export async function sendRegistryTransaction({ address, abi, method, args }) {
   }
   if (!address || !Array.isArray(abi) || abi.length === 0) {
     throw new Error(
-      'LostLinkRegistry smart contract is not configured. Deploy it to your local Hardhat node first.'
+      'CampusLedgerRegistry smart contract is not configured. Deploy it to your local Hardhat node first.'
     );
   }
 

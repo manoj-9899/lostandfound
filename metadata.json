@@ -1,6 +1,6 @@
 {
-  "name": "LostLink",
-  "description": "Blockchain-Based Campus Lost & Found Management System",
+  "name": "CampusLedger",
+  "description": "Tamper-evident campus lost & found verification.",
   "requestFramePermissions": [],
   "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

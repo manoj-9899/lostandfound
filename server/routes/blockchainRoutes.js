@@ -126,7 +126,7 @@ router.post('/wallet/challenge', async (req, res, next) => {
     if (!isRegistrar) {
       return res.status(403).json({
         error:
-          'This MetaMask wallet is NOT an authorized registrar in LostLinkRegistry. Connect an authorized registrar account.',
+          'This MetaMask wallet is NOT an authorized registrar in CampusLedgerRegistry. Connect an authorized registrar account.',
       });
     }
 
@@ -231,7 +231,7 @@ router.post('/wallet/verify', async (req, res, next) => {
     const isRegistrar = await isAuthorizedRegistrarOnChain(walletAddress);
     if (!isRegistrar) {
       return res.status(403).json({
-        error: 'This wallet is no longer authorized as a registrar on LostLinkRegistry.',
+        error: 'This wallet is no longer authorized as a registrar on CampusLedgerRegistry.',
       });
     }
 

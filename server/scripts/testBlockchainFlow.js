@@ -9,7 +9,7 @@ const TEST_RPC_PORT = 8549;
 const TEST_RPC_URL = `http://127.0.0.1:${TEST_RPC_PORT}`;
 const ARTIFACT_PATH = path.resolve(
   process.cwd(),
-  'blockchain/artifacts/contracts/LostLinkRegistry.sol/LostLinkRegistry.json'
+  'blockchain/artifacts/contracts/CampusLedgerRegistry.sol/CampusLedgerRegistry.json'
 );
 
 async function waitForHardhatNode(rpcUrl, timeoutMs = 20000) {
@@ -64,12 +64,12 @@ async function apiFetch(baseUrl, route, options = {}) {
 async function run() {
   if (!fs.existsSync(ARTIFACT_PATH)) {
     throw new Error(
-      'Compiled LostLinkRegistry artifact not found. Run "npm run chain:compile" first.'
+      'Compiled CampusLedgerRegistry artifact not found. Run "npm run chain:compile" first.'
     );
   }
 
   const artifact = JSON.parse(fs.readFileSync(ARTIFACT_PATH, 'utf8'));
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lostlink-chain-test-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'campus-ledger-chain-test-'));
   const tempDbPath = path.join(tempDir, 'test.sqlite');
 
   console.log('Starting ephemeral local Hardhat node on port', TEST_RPC_PORT, '...');
@@ -102,7 +102,7 @@ async function run() {
     const adminWalletAddress = await adminSigner.getAddress();
     const unauthorizedWalletAddress = await unauthorizedSigner.getAddress();
 
-    // Deploy genuine LostLinkRegistry contract onto live Hardhat node
+    // Deploy genuine CampusLedgerRegistry contract onto live Hardhat node
     const factory = new ethers.ContractFactory(
       artifact.abi,
       artifact.bytecode,
@@ -111,7 +111,7 @@ async function run() {
     const contract = await factory.deploy();
     await contract.waitForDeployment();
     const contractAddress = await contract.getAddress();
-    console.log('Deployed LostLinkRegistry at', contractAddress);
+    console.log('Deployed CampusLedgerRegistry at', contractAddress);
 
     const tempUploadsDir = path.join(tempDir, 'uploads');
     const tempPrivateUploadsDir = path.join(tempDir, 'private_uploads');

@@ -9,7 +9,7 @@ const TEST_RPC_PORT = 8551;
 const TEST_RPC_URL = `http://127.0.0.1:${TEST_RPC_PORT}`;
 const ARTIFACT_PATH = path.resolve(
   process.cwd(),
-  'blockchain/artifacts/contracts/LostLinkRegistry.sol/LostLinkRegistry.json'
+  'blockchain/artifacts/contracts/CampusLedgerRegistry.sol/CampusLedgerRegistry.json'
 );
 
 // Valid 1x1 PNG binary payload (magic bytes + minimal IHDR/IDAT/IEND)
@@ -85,12 +85,12 @@ async function apiFetch(baseUrl, route, options = {}) {
 async function run() {
   if (!fs.existsSync(ARTIFACT_PATH)) {
     throw new Error(
-      'Compiled LostLinkRegistry artifact not found. Run "npm run chain:compile" first.'
+      'Compiled CampusLedgerRegistry artifact not found. Run "npm run chain:compile" first.'
     );
   }
 
   const artifact = JSON.parse(fs.readFileSync(ARTIFACT_PATH, 'utf8'));
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lostlink-sec-test-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'campus-ledger-sec-test-'));
   const tempDbPath = path.join(tempDir, 'security.sqlite');
   const tempUploadsDir = path.join(tempDir, 'uploads');
   const tempPrivateUploadsDir = path.join(tempDir, 'private_uploads');
@@ -699,7 +699,7 @@ async function run() {
     // =========================================================================
     // 5. SMART CONTRACT PERMISSIONS, FAILURE HANDLING & ON-CHAIN INTEGRITY GUARD
     // =========================================================================
-    // Unauthorized Hardhat signer cannot write directly to LostLinkRegistry
+    // Unauthorized Hardhat signer cannot write directly to CampusLedgerRegistry
     const unauthorizedContract = contract.connect(unauthorizedSigner);
     await assert.rejects(
       async () => {

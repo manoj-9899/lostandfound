@@ -11,7 +11,7 @@ const tables = db
   )
   .all();
 
-console.log(`LostLink SQLite database initialized at: ${env.dbPath}`);
+console.log(`CampusLedger SQLite database initialized at: ${env.dbPath}`);
 console.log(`Tables ready (${tables.length}): ${tables.map((t) => t.name).join(', ')}`);
 
 closeDatabase();

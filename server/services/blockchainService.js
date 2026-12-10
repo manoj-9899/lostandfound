@@ -21,7 +21,7 @@ function readJsonIfExists(filePath) {
 }
 
 /**
- * Loads the deployed LostLinkRegistry address and ABI from
+ * Loads the deployed CampusLedgerRegistry address and ABI from
  * blockchain/deployments/localhost.json (or CONTRACT_ADDRESS + compiled artifact).
  */
 export function getContractConfig() {
@@ -34,7 +34,7 @@ export function getContractConfig() {
   const chainId = deployment?.chainId || env.blockchain.chainId;
 
   return {
-    contractName: 'LostLinkRegistry',
+    contractName: 'CampusLedgerRegistry',
     address: ethers.isAddress(address) ? ethers.getAddress(address) : '',
     abi,
     chainId,
@@ -54,7 +54,7 @@ export function getReadOnlyContract(providerOverride = null) {
   const config = getContractConfig();
   if (!config.address || !config.abi.length) {
     const err = new Error(
-      'LostLinkRegistry contract is not deployed locally yet. Run "npm run chain:node" and "npm run chain:deploy".'
+      'CampusLedgerRegistry contract is not deployed locally yet. Run "npm run chain:node" and "npm run chain:deploy".'
     );
     err.statusCode = 503;
     throw err;
@@ -133,7 +133,7 @@ export async function isAuthorizedRegistrarOnChain(walletAddress) {
  */
 export function buildWalletChallengeMessage({ userId, walletAddress, nonce, chainId }) {
   return [
-    'LostLink Campus Admin Wallet Verification',
+    'CampusLedger Campus Admin Wallet Verification',
     `Admin User ID: ${userId}`,
     `Registrar Wallet: ${ethers.getAddress(walletAddress)}`,
     `Chain ID: ${chainId}`,
@@ -200,7 +200,7 @@ export async function verifyContractTransactionReceipt({
 
   if (!receipt.to || ethers.getAddress(receipt.to) !== config.address) {
     const err = new Error(
-      'Transaction target address does not match the deployed LostLinkRegistry contract.'
+      'Transaction target address does not match the deployed CampusLedgerRegistry contract.'
     );
     err.statusCode = 400;
     throw err;

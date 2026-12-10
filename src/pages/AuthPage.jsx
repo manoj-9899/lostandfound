@@ -110,7 +110,7 @@ export default function AuthPage() {
               ? 'Claim Initial Admin Account'
               : activeMode === 'register'
                 ? 'Create Campus Account'
-                : 'Sign In to LostLink'}
+                : 'Sign In to CampusLedger'}
           </h1>
           <p className="text-sm text-slate-600">
             {activeMode === 'admin-setup'

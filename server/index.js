@@ -66,7 +66,7 @@ export function createApp() {
   app.get('/api/health', (_req, res) => {
     return res.json({
       status: 'ok',
-      service: 'LostLink Campus API',
+      service: 'CampusLedger Campus API',
       phase: 7,
     });
   });
@@ -107,7 +107,7 @@ async function startServer() {
   }
 
   app.listen(env.port, '0.0.0.0', () => {
-    console.log(`LostLink server running on http://0.0.0.0:${env.port}`);
+    console.log(`CampusLedger server running on http://0.0.0.0:${env.port}`);
   });
 }
 
@@ -117,7 +117,7 @@ const isDirectRun =
 
 if (isDirectRun) {
   startServer().catch((err) => {
-    console.error('Failed to start LostLink server:', err);
+    console.error('Failed to start CampusLedger server:', err);
     process.exit(1);
   });
 }

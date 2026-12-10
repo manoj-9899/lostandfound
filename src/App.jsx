@@ -1,5 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import { LostLinkMotionProvider } from './components/common/MotionPrimitives';
+import { CampusLedgerMotionProvider } from './components/common/MotionPrimitives';
 import { LayoutRoleProvider } from './context/LayoutRoleContext';
 import { WalletProvider } from './context/WalletContext';
 import PublicLayout from './components/layout/PublicLayout';
@@ -23,7 +23,7 @@ import {
 
 export default function App() {
   return (
-    <LostLinkMotionProvider>
+    <CampusLedgerMotionProvider>
       <LayoutRoleProvider>
         <WalletProvider>
         <BrowserRouter>
@@ -56,6 +56,6 @@ export default function App() {
         </BrowserRouter>
         </WalletProvider>
       </LayoutRoleProvider>
-    </LostLinkMotionProvider>
+    </CampusLedgerMotionProvider>
   );
 }

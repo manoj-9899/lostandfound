@@ -12,7 +12,7 @@ const TEST_RPC_PORT = 8550;
 const TEST_RPC_URL = `http://127.0.0.1:${TEST_RPC_PORT}`;
 const ARTIFACT_PATH = path.resolve(
   process.cwd(),
-  'blockchain/artifacts/contracts/LostLinkRegistry.sol/LostLinkRegistry.json'
+  'blockchain/artifacts/contracts/CampusLedgerRegistry.sol/CampusLedgerRegistry.json'
 );
 
 /**
@@ -178,12 +178,12 @@ async function apiFetch(baseUrl, route, options = {}) {
 async function run() {
   if (!fs.existsSync(ARTIFACT_PATH)) {
     throw new Error(
-      'Compiled LostLinkRegistry artifact not found. Run "npm run chain:compile" first.'
+      'Compiled CampusLedgerRegistry artifact not found. Run "npm run chain:compile" first.'
     );
   }
 
   const artifact = JSON.parse(fs.readFileSync(ARTIFACT_PATH, 'utf8'));
-  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lostlink-qr-test-'));
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'campus-ledger-qr-test-'));
   const tempDbPath = path.join(tempDir, 'test.sqlite');
 
   console.log('Starting ephemeral local Hardhat node on port', TEST_RPC_PORT, '...');

@@ -30,7 +30,7 @@ export function computeFileSha256(filePath) {
 }
 
 /**
- * Canonical public item SHA-256 fingerprint ("lostlink-v1").
+ * Canonical public item SHA-256 fingerprint ("campus-ledger-v1").
  * Only non-personal public item fields are hashed so QR verification
  * can recompute and match the exact bytes32 value stored on-chain later.
  */
@@ -45,7 +45,7 @@ export function computePublicItemHash({
   imageSha256 = '',
 }) {
   const canonicalPayload = [
-    'lostlink-v1',
+    'campus-ledger-v1',
     String(itemCode || '').trim().toUpperCase(),
     String(reportType || '').trim().toUpperCase(),
     normalizeWhitespace(title),
@@ -74,7 +74,7 @@ export function computeClaimDecisionHash({
   decisionSalt,
 }) {
   const canonicalPayload = [
-    'lostlink-claim-v1',
+    'campus-ledger-claim-v1',
     String(itemCode || '').trim().toUpperCase(),
     String(claimId),
     String(outcome || '').trim().toUpperCase(),
@@ -101,7 +101,7 @@ export function computeHandoverHash({
   handoverSalt,
 }) {
   const canonicalPayload = [
-    'lostlink-handover-v1',
+    'campus-ledger-handover-v1',
     String(itemCode || '').trim().toUpperCase(),
     String(claimId),
     String(adminUserId),
@@ -126,7 +126,7 @@ export function computeCloseReasonHash({
   closeSalt,
 }) {
   const canonicalPayload = [
-    'lostlink-close-v1',
+    'campus-ledger-close-v1',
     String(itemCode || '').trim().toUpperCase(),
     String(adminUserId),
     String(closedAtIso || '').trim(),

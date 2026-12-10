@@ -2,7 +2,7 @@
 pragma solidity ^0.8.24;
 
 /**
- * @title LostLinkRegistry
+ * @title CampusLedgerRegistry
  * @notice Tamper-evident single-campus Lost & Found registry.
  *
  * Privacy & Access Rules:
@@ -19,7 +19,7 @@ pragma solidity ^0.8.24;
  * - SQLite HANDED_OVER                      -> ItemStatus.HandedOver (2, terminal)
  * - SQLite CLOSED                           -> ItemStatus.Closed (3, terminal)
  */
-contract LostLinkRegistry {
+contract CampusLedgerRegistry {
     enum ItemType {
         Lost,
         Found

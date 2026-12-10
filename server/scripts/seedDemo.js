@@ -256,7 +256,7 @@ function seedDemo() {
     console.log(`Skipped item seeding (${itemCount} items already exist in database).`);
   }
 
-  console.log(`\nLostLink demo database ready at: ${env.dbPath}`);
+  console.log(`\nCampusLedger demo database ready at: ${env.dbPath}`);
   console.log('Demo Accounts (local development & demonstration only):');
   console.log('  Admin   : admin@dbatu.ac.in   / 12345678');
   console.log('  Student1: aarav@dbatu.ac.in   / 12345678');

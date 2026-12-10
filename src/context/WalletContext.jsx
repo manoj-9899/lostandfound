@@ -123,7 +123,7 @@ export function WalletProvider({ children }) {
       const cfg = (await refreshConfig()) || contractConfig;
       if (!cfg?.nodeConnected || !cfg?.contractDeployed) {
         throw new Error(
-          'Local Hardhat blockchain or LostLinkRegistry contract is not running. Start "npm run chain:node" and deploy with "npm run chain:deploy".'
+          'Local Hardhat blockchain or CampusLedgerRegistry contract is not running. Start "npm run chain:node" and deploy with "npm run chain:deploy".'
         );
       }
 
@@ -193,7 +193,7 @@ export function WalletProvider({ children }) {
       const cfg = (await refreshConfig()) || contractConfig;
       if (!cfg?.nodeConnected || !cfg?.contractDeployed || !cfg?.contractAddress) {
         throw new Error(
-          'Local Hardhat node or deployed LostLinkRegistry contract is unavailable.'
+          'Local Hardhat node or deployed CampusLedgerRegistry contract is unavailable.'
         );
       }
 

@@ -4,9 +4,9 @@ import os from 'node:os';
 import path from 'node:path';
 
 // Use an isolated temporary SQLite database so tests never touch local app data
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lostlink-api-test-'));
-process.env.SQLITE_DB_PATH = path.join(tempDir, 'test-lostlink.db');
-process.env.JWT_SECRET = 'lostlink-phase3-automated-test-secret-key';
+const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'campus-ledger-api-test-'));
+process.env.SQLITE_DB_PATH = path.join(tempDir, 'test-campus-ledger.db');
+process.env.JWT_SECRET = 'campus-ledger-phase3-automated-test-secret-key';
 
 const { createApp } = await import('../index.js');
 const { closeDatabase } = await import('../config/db.js');

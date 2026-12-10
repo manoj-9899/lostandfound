@@ -5,7 +5,7 @@ import { api } from '../../services/api';
 import { buildPublicVerifyUrl } from '../../utils/qrHelper';
 
 /**
- * Generates and displays the unique LostLink verification QR code
+ * Generates and displays the unique CampusLedger verification QR code
  * for a blockchain-registered Found item.
  */
 export default function ItemQrCard({ itemCode, title, compact = false }) {
@@ -73,7 +73,7 @@ export default function ItemQrCard({ itemCode, title, compact = false }) {
           ) : (
             <img
               src={qrDataUrl}
-              alt={`LostLink verification QR code for ${itemCode}`}
+              alt={`CampusLedger verification QR code for ${itemCode}`}
               referrerPolicy="no-referrer"
               className="ll-fade-in h-36 w-36 object-contain"
             />
@@ -106,7 +106,7 @@ export default function ItemQrCard({ itemCode, title, compact = false }) {
           <div className="flex flex-wrap items-center gap-2 pt-1">
             <a
               href={api.verify.getQrPngUrl(itemCode)}
-              download={`LostLink-${itemCode}-QR.png`}
+              download={`CampusLedger-${itemCode}-QR.png`}
               className="ll-btn ll-icon inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap hover:bg-blue-800"
             >
               <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />

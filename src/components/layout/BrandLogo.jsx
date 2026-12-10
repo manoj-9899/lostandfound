@@ -4,7 +4,7 @@ export default function BrandLogo({ to = '/', compact = false, iconOnly = false 
   return (
     <Link
       to={to}
-      aria-label={iconOnly ? 'LostLink Home' : undefined}
+      aria-label={iconOnly ? 'CampusLedger Home' : undefined}
       className={`ll-btn ll-icon inline-flex items-center justify-center ${
         iconOnly
           ? 'min-h-[44px] min-w-[44px]'
@@ -43,7 +43,7 @@ export default function BrandLogo({ to = '/', compact = false, iconOnly = false 
             compact ? 'text-base' : 'text-lg'
           } font-bold tracking-tight`}
         >
-          LostLink
+          CampusLedger
         </span>
       )}
     </Link>

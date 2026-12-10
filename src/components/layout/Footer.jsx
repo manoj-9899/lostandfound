@@ -13,8 +13,8 @@ export default function Footer() {
           <div className="space-y-3">
             <BrandLogo to="/" />
             <p className="max-w-xs text-sm leading-relaxed text-slate-600">
-              Single-campus Lost &amp; Found management with off-chain privacy
-              and admin-verified blockchain audit records.
+              Tamper-evident campus lost &amp; found verification. Personal data
+              stays off-chain while verified records anchor on-chain.
             </p>
           </div>
 
@@ -65,7 +65,7 @@ export default function Footer() {
         </div>
 
         <div className="mt-8 flex flex-col gap-2 border-t border-slate-200 pt-6 text-xs text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <p>&copy; {year} LostLink Campus Registry. All personal data stays off-chain.</p>
+          <p>&copy; {year} CampusLedger. All personal data stays off-chain.</p>
           <div className="flex items-center gap-4">
             {isAuthenticated ? (
               <Link

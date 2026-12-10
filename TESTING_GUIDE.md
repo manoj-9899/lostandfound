@@ -1,6 +1,6 @@
-# LostLink — Complete Step-by-Step Testing Guide
+# CampusLedger — Complete Step-by-Step Testing Guide
 
-Follow this checklist in order to test every feature, role, blockchain transaction, QR scan, and security guard in **LostLink**.
+Follow this checklist in order to test every feature, role, blockchain transaction, QR scan, and security guard in **CampusLedger**.
 
 ---
 
@@ -17,12 +17,12 @@ Run these commands from the project root (`/home/manoj/Developer/lostandfound`):
 2. **Terminal 2 — Deploy the smart contract & seed clean demo data:**
    ```bash
    npm run chain:deploy
-   rm -f server/data/lostlink.db*
+   rm -f server/data/campus-ledger.db*
    npm run db:init
    npm run db:seed
    ```
 
-3. **Terminal 3 — Start the LostLink web server (`http://localhost:3000`):**
+3. **Terminal 3 — Start the CampusLedger web server (`http://localhost:3000`):**
    ```bash
    npm run dev
    ```
@@ -133,7 +133,7 @@ Run these commands from the project root (`/home/manoj/Developer/lostandfound`):
 
 1. Click **Sign Out** (or open a **Private / Incognito browser window** with **no login and no MetaMask**).
 2. Go to `http://localhost:3000/verify`.
-3. Click **Scan QR** → **Scan from Photo / Image** → select the `LostLink-...-QR.png` you downloaded in Part 2.
+3. Click **Scan QR** → **Scan from Photo / Image** → select the `CampusLedger-...-QR.png` you downloaded in Part 2.
    - **Expected:**
      - Navigates to `/verify/LL-2026-XXXX`.
      - Shows **`STATE: VERIFIED · Authentic On-Chain Campus Record`**.

@@ -71,7 +71,7 @@ function computeLiveImageSha256(imagePath, fallbackSha256) {
 
 /**
  * GET /api/verify/:itemCode/qr
- * Generates a unique QR code pointing to the public LostLink verification page
+ * Generates a unique QR code pointing to the public CampusLedger verification page
  * for a registered Found item.
  * Supports ?format=png for direct PNG image response, or default JSON with data URL.
  */
@@ -124,7 +124,7 @@ router.get('/:itemCode/qr', async (req, res, next) => {
       res.setHeader('Content-Type', 'image/png');
       res.setHeader(
         'Content-Disposition',
-        `inline; filename="LostLink-${item.item_code}-QR.png"`
+        `inline; filename="CampusLedger-${item.item_code}-QR.png"`
       );
       res.setHeader('Cache-Control', 'public, max-age=3600');
       return res.send(pngBuffer);
@@ -300,7 +300,7 @@ router.get('/:itemCode', async (req, res, next) => {
       });
     }
 
-    // Case 3: Read live record from LostLinkRegistry smart contract & verify hash on-chain
+    // Case 3: Read live record from CampusLedgerRegistry smart contract & verify hash on-chain
     const onChain = await readOnChainItem(item.item_code);
     if (!onChain.exists) {
       return res.json({

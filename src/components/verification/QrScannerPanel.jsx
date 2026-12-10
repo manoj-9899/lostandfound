@@ -14,7 +14,7 @@ export default function QrScannerPanel({ onDetected, onClose }) {
   const [startingCamera, setStartingCamera] = useState(false);
   const [scanError, setScanError] = useState('');
   const [statusMessage, setStatusMessage] = useState(
-    'Point your camera at a LostLink QR tag, or upload a photo of a QR code.'
+    'Point your camera at a CampusLedger QR tag, or upload a photo of a QR code.'
   );
 
   const stopCamera = useCallback(() => {
@@ -45,7 +45,7 @@ export default function QrScannerPanel({ onDetected, onClose }) {
       const itemCode = extractItemCodeFromQrPayload(rawText);
       if (!itemCode) {
         setScanError(
-          'This QR code is not a valid LostLink verification link or item code.'
+          'This QR code is not a valid CampusLedger verification link or item code.'
         );
         return false;
       }
@@ -75,7 +75,7 @@ export default function QrScannerPanel({ onDetected, onClose }) {
 
       streamRef.current = stream;
       setCameraActive(true);
-      setStatusMessage('Align the LostLink QR code inside the camera frame.');
+      setStatusMessage('Align the CampusLedger QR code inside the camera frame.');
 
       // Attach stream after video element renders
       requestAnimationFrame(() => {
@@ -171,7 +171,7 @@ export default function QrScannerPanel({ onDetected, onClose }) {
             'No readable QR code was found in that image. Try a clearer, well-lit photo.'
           );
           setStatusMessage(
-            'Point your camera at a LostLink QR tag, or upload a photo of a QR code.'
+            'Point your camera at a CampusLedger QR tag, or upload a photo of a QR code.'
           );
           return;
         }
@@ -183,7 +183,7 @@ export default function QrScannerPanel({ onDetected, onClose }) {
     } catch (err) {
       setScanError(err.message || 'Could not scan QR image.');
       setStatusMessage(
-        'Point your camera at a LostLink QR tag, or upload a photo of a QR code.'
+        'Point your camera at a CampusLedger QR tag, or upload a photo of a QR code.'
       );
     }
   };
@@ -193,7 +193,7 @@ export default function QrScannerPanel({ onDetected, onClose }) {
       <div className="flex items-start justify-between gap-3">
         <div>
           <h2 className="font-display text-base font-semibold text-slate-900">
-            Scan LostLink QR Code
+            Scan CampusLedger QR Code
           </h2>
           <p className="mt-0.5 text-xs text-slate-600">{statusMessage}</p>
         </div>

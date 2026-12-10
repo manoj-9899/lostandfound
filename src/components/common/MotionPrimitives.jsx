@@ -5,7 +5,7 @@ import { LL_VARIANTS } from '../../config/motion';
  * Root motion provider enforcing OS `prefers-reduced-motion` across all Motion components
  * and loading the lightweight `domAnimation` feature bundle once.
  */
-export function LostLinkMotionProvider({ children }) {
+export function CampusLedgerMotionProvider({ children }) {
   return (
     <LazyMotion features={domAnimation}>
       <MotionConfig reducedMotion="user">{children}</MotionConfig>
