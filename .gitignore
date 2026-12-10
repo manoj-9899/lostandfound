@@ -1,0 +1,16 @@
+node_modules/
+build/
+dist/
+coverage/
+.DS_Store
+*.log
+.env*
+!.env.example
+server/data/*.db*
+server/uploads/*
+!server/uploads/.gitkeep
+server/private_uploads/*
+!server/private_uploads/.gitkeep
+blockchain/cache/
+blockchain/artifacts/
+blockchain/deployments/*.json
