@@ -241,11 +241,11 @@ async function run() {
     process.env.CONTRACT_ADDRESS = contractAddress;
     delete process.env.APP_URL;
 
-    const [{ createApp }, { closeDb, getDb }] = await Promise.all([
+    const [{ createApp }, { closeDatabase, getDb }] = await Promise.all([
       import('../index.js'),
       import('../config/db.js'),
     ]);
-    closeDbFn = closeDb;
+    closeDbFn = closeDatabase;
     getDbFn = getDb;
 
     const app = await createApp({ withVite: false });

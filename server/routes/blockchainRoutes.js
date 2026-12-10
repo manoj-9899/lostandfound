@@ -385,6 +385,11 @@ router.post(
         )
         .get(txHash);
       if (alreadyLogged) {
+        if (String(alreadyLogged.item_code || '').toUpperCase() !== itemCode) {
+          return res.status(409).json({
+            error: 'This transaction hash is already recorded for a different item.',
+          });
+        }
         return res.json({
           message: 'Registration transaction was already verified and recorded.',
           idempotent: true,
@@ -445,8 +450,20 @@ router.post(
           .prepare('SELECT * FROM items WHERE id = ?')
           .get(item.id);
 
+        if (freshItem.on_chain_registered === 1) {
+          const err = new Error('This item is already registered on the blockchain.');
+          err.statusCode = 409;
+          throw err;
+        }
+
         if (freshItem.status === 'PENDING_REVIEW') {
           assertValidItemTransition(freshItem.status, 'ACTIVE');
+        } else if (freshItem.status !== 'ACTIVE') {
+          const err = new Error(
+            `Items in status ${freshItem.status} cannot be registered on-chain.`
+          );
+          err.statusCode = 409;
+          throw err;
         }
 
         db.prepare(
@@ -634,6 +651,19 @@ router.post(
         )
         .get(txHash, intentAction);
       if (alreadyLogged) {
+        const claimRow = db.prepare('SELECT item_id FROM claims WHERE id = ?').get(claimId);
+        const itemRow = claimRow
+          ? db.prepare('SELECT item_code FROM items WHERE id = ?').get(claimRow.item_id)
+          : null;
+        if (
+          itemRow &&
+          String(alreadyLogged.item_code || '').toUpperCase() !==
+            String(itemRow.item_code || '').toUpperCase()
+        ) {
+          return res.status(409).json({
+            error: 'This transaction hash is already recorded for a different item.',
+          });
+        }
         return res.json({
           message: 'Claim decision transaction was already verified and recorded.',
           idempotent: true,
@@ -969,6 +999,11 @@ router.post(
         )
         .get(txHash);
       if (alreadyLogged) {
+        if (String(alreadyLogged.item_code || '').toUpperCase() !== itemCode) {
+          return res.status(409).json({
+            error: 'This transaction hash is already recorded for a different item.',
+          });
+        }
         return res.json({
           message: 'Handover transaction was already verified and recorded.',
           idempotent: true,
@@ -1181,6 +1216,11 @@ router.post(
         )
         .get(txHash);
       if (alreadyLogged) {
+        if (String(alreadyLogged.item_code || '').toUpperCase() !== itemCode) {
+          return res.status(409).json({
+            error: 'This transaction hash is already recorded for a different item.',
+          });
+        }
         return res.json({
           message: 'Close transaction was already verified and recorded.',
           idempotent: true,
@@ -1234,13 +1274,39 @@ router.post(
            WHERE id = ?`
         ).run(adminNotes, freshItem.id);
 
-        db.prepare(
-          `UPDATE claims
-           SET status = 'REJECTED', reviewed_by = ?,
-               admin_notes = 'Item was closed on-chain by campus administration.',
-               reviewed_at = datetime('now')
-           WHERE item_id = ? AND status = 'PENDING'`
-        ).run(req.user.id, freshItem.id);
+        const pendingClaims = db
+          .prepare(
+            "SELECT id, claimant_id FROM claims WHERE item_id = ? AND status = 'PENDING'"
+          )
+          .all(freshItem.id);
+
+        const closedAtIso = metadata.closedAtIso || new Date().toISOString();
+        for (const pending of pendingClaims) {
+          const salt = generateSaltHex();
+          const decisionHash = computeClaimDecisionHash({
+            itemCode: freshItem.item_code,
+            claimId: pending.id,
+            outcome: 'REJECTED',
+            adminUserId: req.user.id,
+            decidedAtIso: closedAtIso,
+            decisionSalt: salt,
+          });
+          db.prepare(
+            `UPDATE claims
+             SET status = 'REJECTED', reviewed_by = ?,
+                 admin_notes = 'Item was closed on-chain by campus administration.',
+                 decision_salt = ?, decision_hash = ?, reviewed_at = datetime('now')
+             WHERE id = ?`
+          ).run(req.user.id, salt, decisionHash, pending.id);
+
+          createNotification(db, {
+            userId: pending.claimant_id,
+            itemCode: freshItem.item_code,
+            type: 'CLAIM_DECISION',
+            title: `Claim closed · ${freshItem.item_code}`,
+            message: `Item "${freshItem.title}" was closed on the campus blockchain by administration.`,
+          });
+        }
 
         db.prepare(
           `INSERT INTO blockchain_transactions (
@@ -1321,10 +1387,17 @@ router.post('/items/:itemCode/sync', async (req, res, next) => {
        WHERE id = ?`
     ).run(reconciledStatus, item.id);
 
+    const hashMatches =
+      String(item.record_hash || '').toLowerCase() ===
+      String(onChain.item.recordHash || '').toLowerCase();
+
     return res.json({
       synced: true,
-      message: `Synchronized ${item.item_code} with live blockchain status (${onChain.item.status}).`,
+      message: hashMatches
+        ? `Synchronized ${item.item_code} with live blockchain status (${onChain.item.status}).`
+        : `Synchronized ${item.item_code} status (${onChain.item.status}), but off-chain recordHash differs from on-chain hash.`,
       databaseStatus: reconciledStatus,
+      hashMatches,
       onChain: onChain.item,
       history: onChain.history,
     });

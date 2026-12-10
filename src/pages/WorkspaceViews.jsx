@@ -13,6 +13,13 @@ import {
 } from 'lucide-react';
 import { useLayoutRole } from '../context/LayoutRoleContext';
 import { api } from '../services/api';
+import {
+  CardGridSkeleton,
+  ListCardsSkeleton,
+  SkeletonLine,
+  StatusBanner,
+  TableRowsSkeleton,
+} from '../components/common/MotionPrimitives';
 import ProtectedProofImage from '../components/common/ProtectedProofImage';
 
 const CATEGORIES = [
@@ -93,67 +100,105 @@ export function DashboardPage() {
   ).length;
 
   return (
-    <div className="space-y-6">
-      <div className="space-y-1">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-slate-900">
+    <div className="space-y-5 sm:space-y-6">
+      <div className="space-y-1.5">
+        <h1 className="font-display text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
           Campus Dashboard
         </h1>
-        <p className="text-sm text-slate-600">
-          {isAuthenticated
-            ? `Signed in as ${user.fullName} (${user.campusId} · ${roleProfile.subtitle}) · Standard web access without MetaMask.`
-            : 'Sign in with your campus account to report items, submit ownership claims, and receive recovery notifications.'}
-        </p>
+        {isAuthenticated ? (
+          <div className="space-y-1">
+            <p className="text-sm font-medium text-slate-800 break-words">
+              {user.fullName}{' '}
+              <span className="font-mono text-xs font-normal text-slate-500 whitespace-nowrap">
+                · {user.campusId}
+              </span>{' '}
+              <span className="text-xs font-normal text-slate-500 whitespace-nowrap">
+                · {roleProfile.subtitle}
+              </span>
+            </p>
+            <p className="text-xs sm:text-sm leading-relaxed text-slate-600">
+              Standard campus web portal · No crypto wallet required.
+            </p>
+          </div>
+        ) : (
+          <p className="text-sm leading-relaxed text-slate-600">
+            Sign in with your campus account to report items, submit ownership
+            claims, and receive recovery notifications.
+          </p>
+        )}
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
-        >
-          {error}
-        </div>
-      )}
+      <StatusBanner
+        show={Boolean(error)}
+        role="alert"
+        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+      >
+        {error}
+      </StatusBanner>
 
       {/* Summary strip */}
-      <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-500">My Reported Items</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {loading ? '—' : myItems.length}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
+      <div className="ll-card grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="flex items-center justify-between gap-4 p-4 sm:block sm:p-5">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-slate-700 sm:font-medium sm:text-slate-500">
+              My Reported Items
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500 sm:hidden">
+              Editable while pending review
+            </p>
+          </div>
+          <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums shrink-0 sm:mt-2">
+            {loading ? <SkeletonLine className="h-7 w-10" /> : myItems.length}
+          </div>
+          <p className="mt-1 hidden text-xs text-slate-500 sm:block">
             Editable while pending office review
           </p>
         </div>
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-500">Active Claims</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {loading ? '—' : activeClaimsCount}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
+
+        <div className="flex items-center justify-between gap-4 p-4 sm:block sm:p-5">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-slate-700 sm:font-medium sm:text-slate-500">
+              Active Claims
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500 sm:hidden">
+              Private proofs stay off-chain
+            </p>
+          </div>
+          <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums shrink-0 sm:mt-2">
+            {loading ? <SkeletonLine className="h-7 w-10" /> : activeClaimsCount}
+          </div>
+          <p className="mt-1 hidden text-xs text-slate-500 sm:block">
             Private claim proofs stay off-chain
           </p>
         </div>
-        <div className="p-5">
-          <p className="text-xs font-medium text-slate-500">Recovered Items</p>
-          <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-            {loading ? '—' : recoveredCount}
-          </p>
-          <p className="mt-1 text-xs text-slate-500">
+
+        <div className="flex items-center justify-between gap-4 p-4 sm:block sm:p-5">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold text-slate-700 sm:font-medium sm:text-slate-500">
+              Recovered Items
+            </p>
+            <p className="mt-0.5 text-xs text-slate-500 sm:hidden">
+              Confirmed at Security Desk
+            </p>
+          </div>
+          <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums shrink-0 sm:mt-2">
+            {loading ? <SkeletonLine className="h-7 w-10" /> : recoveredCount}
+          </div>
+          <p className="mt-1 hidden text-xs text-slate-500 sm:block">
             Confirmed at Campus Security Desk
           </p>
         </div>
       </div>
 
       {/* Quick actions */}
-      <div className="rounded-xl border border-slate-200 bg-white p-6">
+      <div className="ll-card rounded-xl border border-slate-200 bg-white p-4 sm:p-6">
         <h2 className="font-display text-base font-semibold text-slate-900">
           Quick Actions
         </h2>
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+        <div className="mt-3 sm:mt-4 grid grid-cols-1 gap-2.5 sm:gap-3 sm:grid-cols-3">
           <Link
             to="/report"
-            className="flex min-h-[48px] items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800"
+            className="ll-card-interactive ll-icon flex min-h-[48px] items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800 active:bg-blue-50"
           >
             <PlusCircle className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
             <span>Report Lost / Found</span>
@@ -161,7 +206,7 @@ export function DashboardPage() {
 
           <Link
             to="/items"
-            className="flex min-h-[48px] items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800"
+            className="ll-card-interactive ll-icon flex min-h-[48px] items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800 active:bg-blue-50"
           >
             <Search className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
             <span>Browse Campus Items</span>
@@ -169,7 +214,7 @@ export function DashboardPage() {
 
           <Link
             to="/verify"
-            className="flex min-h-[48px] items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 transition-colors hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800"
+            className="ll-card-interactive ll-icon flex min-h-[48px] items-center gap-3 rounded-lg border border-slate-200 px-4 py-3 text-sm font-medium text-slate-800 hover:border-blue-300 hover:bg-blue-50/50 hover:text-blue-800 active:bg-blue-50"
           >
             <QrCode className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
             <span>Verify QR Code</span>
@@ -179,17 +224,17 @@ export function DashboardPage() {
 
       {/* Notifications feed */}
       {isAuthenticated && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div className="ll-card overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4">
             <h2 className="font-display text-base font-semibold text-slate-900 flex items-center gap-2">
-              <Bell className="h-4 w-4 text-blue-700" aria-hidden="true" />
+              <Bell className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
               <span>Recent Notifications</span>
             </h2>
             {notifications.some((n) => !n.isRead) && (
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="text-xs font-medium text-blue-700 hover:text-blue-900"
+                className="ll-btn min-h-[36px] shrink-0 text-xs font-medium text-blue-700 hover:text-blue-900 whitespace-nowrap"
               >
                 Mark all read
               </button>
@@ -197,7 +242,7 @@ export function DashboardPage() {
           </div>
 
           {notifications.length === 0 ? (
-            <div className="px-6 py-8 text-center text-sm text-slate-500">
+            <div className="px-4 py-8 text-center text-sm text-slate-500 sm:px-6">
               No notifications yet. Updates on your reports, claims, and
               handovers will appear here.
             </div>
@@ -206,13 +251,13 @@ export function DashboardPage() {
               {notifications.slice(0, 6).map((notif) => (
                 <li
                   key={notif.id}
-                  className={`px-6 py-4 text-sm ${
+                  className={`px-4 py-3.5 text-sm transition-colors duration-150 sm:px-6 sm:py-4 ${
                     notif.isRead ? 'bg-white' : 'bg-blue-50/40'
                   }`}
                 >
-                  <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between sm:gap-2">
                     <p className="font-medium text-slate-900">{notif.title}</p>
-                    <span className="font-mono text-[11px] text-slate-500 tabular-nums">
+                    <span className="font-mono text-[11px] text-slate-500 tabular-nums shrink-0">
                       {notif.createdAt}
                     </span>
                   </div>
@@ -222,7 +267,7 @@ export function DashboardPage() {
                   {notif.itemCode && (
                     <Link
                       to={`/items/${notif.itemCode}`}
-                      className="mt-1.5 inline-block font-mono text-xs font-medium text-blue-700 hover:underline"
+                      className="mt-1.5 inline-flex min-h-[32px] items-center font-mono text-xs font-medium text-blue-700 hover:underline"
                     >
                       View {notif.itemCode}
                     </Link>
@@ -234,77 +279,114 @@ export function DashboardPage() {
         </div>
       )}
 
-      {/* Personal reports table */}
+      {/* Personal reports */}
       {isAuthenticated && (
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-          <div className="flex items-center justify-between border-b border-slate-200 px-6 py-4">
+        <div className="ll-card overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="flex items-center justify-between gap-2 border-b border-slate-200 px-4 py-3.5 sm:px-6 sm:py-4">
             <h2 className="font-display text-base font-semibold text-slate-900">
               My Submitted Reports
             </h2>
             <Link
               to="/report"
-              className="text-xs font-medium text-blue-700 hover:text-blue-900"
+              className="ll-btn text-xs font-medium text-blue-700 hover:text-blue-900 whitespace-nowrap shrink-0"
             >
-              Submit New Report
+              Submit New
             </Link>
           </div>
 
           {loading ? (
-            <div className="px-6 py-8 text-center text-sm text-slate-500">
-              Loading your reports...
+            <div className="p-4 sm:p-6">
+              <TableRowsSkeleton rows={3} />
             </div>
           ) : myItems.length === 0 ? (
-            <div className="px-6 py-8 text-center text-sm text-slate-500">
+            <div className="px-4 py-8 text-center text-sm text-slate-500 sm:px-6">
               You have not submitted any lost or found reports yet.
             </div>
           ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[600px] border-collapse text-left text-sm">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                    <th className="px-6 py-3">Item Code</th>
-                    <th className="px-6 py-3">Item</th>
-                    <th className="px-6 py-3">Type</th>
-                    <th className="px-6 py-3">Location</th>
-                    <th className="px-6 py-3">Status</th>
-                    <th className="px-6 py-3 text-right">Action</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-200">
-                  {myItems.map((item) => (
-                    <tr key={item.id} className="hover:bg-slate-50/70">
-                      <td className="px-6 py-3 font-mono text-xs font-medium text-slate-900 whitespace-nowrap">
-                        {item.itemCode}
-                      </td>
-                      <td className="px-6 py-3 text-xs font-medium text-slate-900">
-                        {item.title}
-                      </td>
-                      <td className="px-6 py-3 text-xs text-slate-600 whitespace-nowrap">
-                        {item.reportType}
-                      </td>
-                      <td className="px-6 py-3 text-xs text-slate-600">
-                        {item.location}
-                      </td>
-                      <td
-                        className={`px-6 py-3 font-mono text-xs font-medium whitespace-nowrap ${
+            <>
+              {/* Mobile card list (prevents horizontal table panning on narrow phones) */}
+              <ul className="divide-y divide-slate-200 sm:hidden">
+                {myItems.map((item) => (
+                  <li key={item.id} className="p-4 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-xs font-semibold text-slate-900">
+                        {item.itemCode} · {item.reportType}
+                      </span>
+                      <span
+                        className={`font-mono text-[11px] font-semibold ${
                           STATUS_COLOR[item.status] || 'text-slate-700'
                         }`}
                       >
                         {item.status}
-                      </td>
-                      <td className="px-6 py-3 text-right whitespace-nowrap">
-                        <Link
-                          to={`/items/${item.itemCode}`}
-                          className="text-xs font-medium text-blue-700 hover:underline"
-                        >
-                          {item.status === 'PENDING_REVIEW' ? 'View / Edit' : 'View'}
-                        </Link>
-                      </td>
+                      </span>
+                    </div>
+                    <p className="text-sm font-medium text-slate-900 leading-snug">
+                      {item.title}
+                    </p>
+                    <div className="flex items-center justify-between gap-3 pt-0.5">
+                      <span className="min-w-0 truncate text-xs text-slate-500">
+                        {item.location}
+                      </span>
+                      <Link
+                        to={`/items/${item.itemCode}`}
+                        className="inline-flex min-h-[36px] items-center text-xs font-medium text-blue-700 whitespace-nowrap shrink-0 hover:underline"
+                      >
+                        {item.status === 'PENDING_REVIEW' ? 'View / Edit' : 'View'}
+                      </Link>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+
+              {/* Tablet & desktop table */}
+              <div className="hidden sm:block overflow-x-auto">
+                <table className="w-full min-w-[600px] border-collapse text-left text-sm">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                      <th className="px-6 py-3">Item Code</th>
+                      <th className="px-6 py-3">Item</th>
+                      <th className="px-6 py-3">Type</th>
+                      <th className="px-6 py-3">Location</th>
+                      <th className="px-6 py-3">Status</th>
+                      <th className="px-6 py-3 text-right">Action</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {myItems.map((item) => (
+                      <tr key={item.id} className="transition-colors duration-150 hover:bg-slate-50/70">
+                        <td className="px-6 py-3 font-mono text-xs font-medium text-slate-900 whitespace-nowrap">
+                          {item.itemCode}
+                        </td>
+                        <td className="px-6 py-3 text-xs font-medium text-slate-900">
+                          {item.title}
+                        </td>
+                        <td className="px-6 py-3 text-xs text-slate-600 whitespace-nowrap">
+                          {item.reportType}
+                        </td>
+                        <td className="px-6 py-3 text-xs text-slate-600">
+                          {item.location}
+                        </td>
+                        <td
+                          className={`px-6 py-3 font-mono text-xs font-medium whitespace-nowrap ${
+                            STATUS_COLOR[item.status] || 'text-slate-700'
+                          }`}
+                        >
+                          {item.status}
+                        </td>
+                        <td className="px-6 py-3 text-right whitespace-nowrap">
+                          <Link
+                            to={`/items/${item.itemCode}`}
+                            className="text-xs font-medium text-blue-700 hover:underline"
+                          >
+                            {item.status === 'PENDING_REVIEW' ? 'View / Edit' : 'View'}
+                          </Link>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </>
           )}
         </div>
       )}
@@ -385,7 +467,7 @@ export function BrowseItemsPage() {
       </div>
 
       {/* Filter bar */}
-      <div className="rounded-xl border border-slate-200 bg-white p-4 space-y-3">
+      <div className="ll-card rounded-xl border border-slate-200 bg-white p-4 space-y-3">
         <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
           <div className="relative flex-1">
             <Search
@@ -398,7 +480,7 @@ export function BrowseItemsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by item title, description, or code..."
               aria-label="Search campus items"
-              className="block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="ll-input block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -416,7 +498,7 @@ export function BrowseItemsPage() {
                 key={tab.id}
                 type="button"
                 onClick={() => setTypeFilter(tab.id)}
-                className={`min-h-[34px] rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`ll-nav-item min-h-[34px] rounded-md px-3 py-1 text-xs font-medium whitespace-nowrap ${
                   typeFilter === tab.id
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -438,7 +520,7 @@ export function BrowseItemsPage() {
               value={categoryFilter}
               onChange={(e) => setCategoryFilter(e.target.value)}
               aria-label="Filter by category"
-              className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-8 pr-8 py-2 text-xs font-medium text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="ll-input min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-8 pr-8 py-2 text-xs font-medium text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             >
               <option value="all">All Categories</option>
               {CATEGORIES.map((cat) => (
@@ -460,7 +542,7 @@ export function BrowseItemsPage() {
               onChange={(e) => setLocationFilter(e.target.value)}
               placeholder="Filter by building / location"
               aria-label="Filter by campus location"
-              className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="ll-input min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-2 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -475,7 +557,7 @@ export function BrowseItemsPage() {
               onChange={(e) => setDateFrom(e.target.value)}
               aria-label="From date"
               title="From date"
-              className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-2 font-mono text-xs text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="ll-input min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 py-2 font-mono text-xs text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -486,13 +568,13 @@ export function BrowseItemsPage() {
               onChange={(e) => setDateTo(e.target.value)}
               aria-label="To date"
               title="To date"
-              className="min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="ll-input min-h-[40px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
             {hasActiveFilters && (
               <button
                 type="button"
                 onClick={clearFilters}
-                className="min-h-[40px] shrink-0 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap"
+                className="ll-btn min-h-[40px] shrink-0 rounded-lg border border-slate-200 px-3 text-xs font-medium text-slate-600 hover:bg-slate-50 hover:text-slate-900 whitespace-nowrap"
               >
                 Reset
               </button>
@@ -501,21 +583,18 @@ export function BrowseItemsPage() {
         </div>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
-        >
-          {error}
-        </div>
-      )}
+      <StatusBanner
+        show={Boolean(error)}
+        role="alert"
+        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+      >
+        {error}
+      </StatusBanner>
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
-          Loading campus listings...
-        </div>
+        <CardGridSkeleton count={6} />
       ) : items.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+        <div className="ll-card ll-fade-in rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
           <h2 className="font-display text-base font-semibold text-slate-900">
             {hasActiveFilters
               ? 'No Matching Items Found'
@@ -531,14 +610,14 @@ export function BrowseItemsPage() {
               <button
                 type="button"
                 onClick={clearFilters}
-                className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                className="ll-btn inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Clear All Filters
               </button>
             ) : (
               <Link
                 to="/report"
-                className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800"
+                className="ll-btn inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
               >
                 Report an Item
               </Link>
@@ -546,20 +625,22 @@ export function BrowseItemsPage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="ll-fade-in grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
           {items.map((item) => (
             <Link
               key={item.id}
               to={`/items/${item.itemCode}`}
-              className="group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white transition-colors hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="ll-card-interactive group flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
               {item.imageUrl ? (
-                <img
-                  src={item.imageUrl}
-                  alt={item.title}
-                  referrerPolicy="no-referrer"
-                  className="h-44 w-full border-b border-slate-200 object-cover"
-                />
+                <div className="overflow-hidden border-b border-slate-200">
+                  <img
+                    src={item.imageUrl}
+                    alt={item.title}
+                    referrerPolicy="no-referrer"
+                    className="h-44 w-full object-cover transition-transform duration-200 group-hover:scale-[1.02] motion-reduce:transform-none"
+                  />
+                </div>
               ) : (
                 <div className="flex h-44 w-full items-center justify-center border-b border-slate-200 bg-slate-100 text-xs font-medium text-slate-500">
                   No photo attached
@@ -692,38 +773,43 @@ export function ReportItemPage() {
         </p>
       </div>
 
-      {createdItem && (
-        <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2">
-          <p className="font-semibold">
-            Report submitted successfully ·{' '}
-            <span className="font-mono">{createdItem.itemCode}</span>
-          </p>
-          <p className="text-xs text-emerald-800">
-            Status: <span className="font-mono">{createdItem.status}</span> ·
-            SHA-256 Record Hash:{' '}
-            <span className="font-mono break-all">{createdItem.recordHash}</span>
-          </p>
-          <Link
-            to={`/items/${createdItem.itemCode}`}
-            className="inline-block text-xs font-semibold text-emerald-900 underline underline-offset-2"
-          >
-            View or Edit Submitted Report
-          </Link>
-        </div>
-      )}
+      <StatusBanner
+        show={Boolean(createdItem)}
+        role="status"
+        className="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900 space-y-2"
+      >
+        {createdItem && (
+          <>
+            <p className="font-semibold">
+              Report submitted successfully ·{' '}
+              <span className="font-mono">{createdItem.itemCode}</span>
+            </p>
+            <p className="text-xs text-emerald-800">
+              Status: <span className="font-mono">{createdItem.status}</span> ·
+              SHA-256 Record Hash:{' '}
+              <span className="font-mono break-all">{createdItem.recordHash}</span>
+            </p>
+            <Link
+              to={`/items/${createdItem.itemCode}`}
+              className="inline-block text-xs font-semibold text-emerald-900 underline underline-offset-2"
+            >
+              View or Edit Submitted Report
+            </Link>
+          </>
+        )}
+      </StatusBanner>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
-        >
-          {error}
-        </div>
-      )}
+      <StatusBanner
+        show={Boolean(error)}
+        role="alert"
+        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+      >
+        {error}
+      </StatusBanner>
 
       <form
         onSubmit={handleSubmit}
-        className="rounded-xl border border-slate-200 bg-white p-6 space-y-4"
+        className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-4"
       >
         <div>
           <p className="text-xs font-medium text-slate-700">Report Type</p>
@@ -736,7 +822,7 @@ export function ReportItemPage() {
                 key={option.id}
                 type="button"
                 onClick={() => setReportType(option.id)}
-                className={`min-h-[38px] rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                className={`ll-nav-item min-h-[38px] rounded-md px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                   reportType === option.id
                     ? 'bg-white text-slate-900 shadow-xs'
                     : 'text-slate-600 hover:text-slate-900'
@@ -762,7 +848,7 @@ export function ReportItemPage() {
             onChange={(e) => setTitle(e.target.value)}
             placeholder="e.g., Black Casio Scientific Calculator"
             required
-            className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+            className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
           />
         </div>
 
@@ -778,7 +864,7 @@ export function ReportItemPage() {
               id="report-category"
               value={category}
               onChange={(e) => setCategory(e.target.value)}
-              className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             >
               {CATEGORIES.map((cat) => (
                 <option key={cat} value={cat}>
@@ -801,7 +887,7 @@ export function ReportItemPage() {
               value={dateOccurred}
               onChange={(e) => setDateOccurred(e.target.value)}
               required
-              className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+              className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
         </div>
@@ -820,7 +906,7 @@ export function ReportItemPage() {
             onChange={(e) => setLocation(e.target.value)}
             placeholder="e.g., Central Library, 2nd Floor Reading Room"
             required
-            className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+            className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
           />
         </div>
 
@@ -838,7 +924,7 @@ export function ReportItemPage() {
             onChange={(e) => setDescription(e.target.value)}
             placeholder="Describe color, brand, and general appearance. Keep one identifying detail private for ownership verification."
             required
-            className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+            className="ll-input mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
           />
         </div>
 
@@ -852,7 +938,7 @@ export function ReportItemPage() {
           <div className="mt-1.5 flex flex-wrap items-center gap-3">
             <label
               htmlFor="report-image"
-              className="inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+              className="ll-btn ll-icon inline-flex min-h-[40px] shrink-0 cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
             >
               <Upload className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>{imageFile ? 'Change Image' : 'Choose Image'}</span>
@@ -875,14 +961,14 @@ export function ReportItemPage() {
           <button
             type="submit"
             disabled={submitting}
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
+            className="ll-btn inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
           >
             {submitting ? 'Submitting...' : 'Submit Item Report'}
           </button>
 
           <Link
             to="/dashboard"
-            className="inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+            className="ll-btn inline-flex min-h-[44px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
           >
             Cancel
           </Link>
@@ -956,21 +1042,18 @@ export function MyClaimsPage() {
         </p>
       </div>
 
-      {error && (
-        <div
-          role="alert"
-          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
-        >
-          {error}
-        </div>
-      )}
+      <StatusBanner
+        show={Boolean(error)}
+        role="alert"
+        className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+      >
+        {error}
+      </StatusBanner>
 
       {loading ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
-          Loading your ownership claims...
-        </div>
+        <ListCardsSkeleton count={3} />
       ) : claims.length === 0 ? (
-        <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+        <div className="ll-card ll-fade-in rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
           <ClipboardCheck className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
           <h2 className="mt-3 font-display text-base font-semibold text-slate-900">
             No Ownership Claims Yet
@@ -981,18 +1064,18 @@ export function MyClaimsPage() {
           <div className="mt-5">
             <Link
               to="/items"
-              className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800"
+              className="ll-btn inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
             >
               Browse Found Items
             </Link>
           </div>
         </div>
       ) : (
-        <div className="space-y-4">
+        <div className="ll-fade-in space-y-4">
           {claims.map((claim) => (
             <div
               key={claim.id}
-              className="rounded-xl border border-slate-200 bg-white p-6 space-y-3"
+              className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-3"
             >
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>

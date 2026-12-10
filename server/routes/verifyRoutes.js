@@ -33,14 +33,17 @@ const DB_TO_CHAIN_STATUS = {
   CLOSED: 'Closed',
 };
 
+const SAFE_HOST_HEADER_REGEX = /^[a-zA-Z0-9.-]+(:\d{1,5})?$/;
+
 function resolvePublicBaseUrl(req) {
   const configured = (process.env.APP_URL || '').trim().replace(/\/+$/, '');
   if (configured && /^https?:\/\/[^/\s]+/i.test(configured) && !configured.includes('MY_APP_URL')) {
     return configured;
   }
-  const host = req.get('host');
-  if (host) {
-    return `${req.protocol}://${host}`;
+  const host = String(req.get('host') || '').trim();
+  if (host && SAFE_HOST_HEADER_REGEX.test(host)) {
+    const protocol = req.protocol === 'https' ? 'https' : 'http';
+    return `${protocol}://${host}`;
   }
   return `http://localhost:${env.port}`;
 }
@@ -313,9 +316,11 @@ router.get('/:itemCode', async (req, res, next) => {
     }
 
     const { contract } = getReadOnlyContract();
-    const contractHashMatch = Boolean(
-      await contract.verifyItemHash(item.item_code, recomputedHash)
+    const verifyResult = await contract.verifyItemHash(
+      item.item_code,
+      recomputedHash
     );
+    const contractHashMatch = Boolean(verifyResult?.exists && verifyResult?.hashMatches);
     const directHashMatch =
       recomputedHash.toLowerCase() ===
       String(onChain.item.recordHash || '').toLowerCase();

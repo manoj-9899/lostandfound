@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
+import { AnimatePresence, m } from 'motion/react';
 import { Menu, X } from 'lucide-react';
+import { LL_TRANSITION, LL_VARIANTS } from '../../config/motion';
 import BrandLogo from './BrandLogo';
 import { PUBLIC_NAV_LINKS } from '../../config/navigation';
 import { useLayoutRole } from '../../context/LayoutRoleContext';
@@ -49,7 +51,7 @@ export default function Navbar() {
         <div className="flex items-center gap-2 shrink-0">
           <Link
             to={primaryTo}
-            className="hidden md:inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+            className="ll-btn hidden md:inline-flex items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white whitespace-nowrap shrink-0 hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
           >
             {primaryLabel}
           </Link>
@@ -60,7 +62,7 @@ export default function Navbar() {
             aria-expanded={mobileMenuOpen}
             aria-controls="public-mobile-nav"
             aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="ll-btn ll-icon inline-flex h-11 w-11 items-center justify-center rounded-lg text-slate-700 hover:bg-slate-100 md:hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -68,57 +70,64 @@ export default function Navbar() {
       </div>
 
       {/* Mobile navigation dropdown */}
-      {mobileMenuOpen && (
-        <div
-          id="public-mobile-nav"
-          className="border-t border-slate-200 bg-white px-4 pb-5 pt-3 md:hidden"
-        >
-          <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-            {PUBLIC_NAV_LINKS.map((link) => (
-              <NavLink
-                key={link.to}
-                to={link.to}
-                end={link.to === '/'}
-                className={({ isActive }) =>
-                  `flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium transition-colors duration-150 ${
-                    isActive
-                      ? 'bg-blue-50 text-blue-700'
-                      : 'text-slate-700 hover:bg-slate-100'
-                  }`
-                }
-              >
-                {link.label}
-              </NavLink>
-            ))}
-          </nav>
+      <AnimatePresence>
+        {mobileMenuOpen && (
+          <m.div
+            id="public-mobile-nav"
+            variants={LL_VARIANTS.dropdown}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={LL_TRANSITION.fast}
+            className="origin-top border-t border-slate-200 bg-white px-4 pb-5 pt-3 md:hidden"
+          >
+            <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
+              {PUBLIC_NAV_LINKS.map((link) => (
+                <NavLink
+                  key={link.to}
+                  to={link.to}
+                  end={link.to === '/'}
+                  className={({ isActive }) =>
+                    `ll-nav-item flex min-h-[44px] items-center rounded-lg px-3 text-sm font-medium ${
+                      isActive
+                        ? 'bg-blue-50 text-blue-700'
+                        : 'text-slate-700 hover:bg-slate-100'
+                    }`
+                  }
+                >
+                  {link.label}
+                </NavLink>
+              ))}
+            </nav>
 
-          <div className="mt-4 border-t border-slate-200 pt-4 flex flex-col gap-2">
-            {isAuthenticated ? (
-              <Link
-                to={primaryTo}
-                className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-800"
-              >
-                {isAdmin ? 'Open Admin Console' : 'Open Campus Workspace'}
-              </Link>
-            ) : (
-              <>
+            <div className="mt-4 border-t border-slate-200 pt-4 flex flex-col gap-2">
+              {isAuthenticated ? (
                 <Link
-                  to="/login"
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white transition-colors duration-150 hover:bg-blue-800"
+                  to={primaryTo}
+                  className="ll-btn flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-800"
                 >
-                  Sign In
+                  {isAdmin ? 'Open Admin Console' : 'Open Campus Workspace'}
                 </Link>
-                <Link
-                  to="/register"
-                  className="flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-colors duration-150 hover:bg-slate-50"
-                >
-                  Create Campus Account
-                </Link>
-              </>
-            )}
-          </div>
-        </div>
-      )}
+              ) : (
+                <>
+                  <Link
+                    to="/login"
+                    className="ll-btn flex min-h-[44px] w-full items-center justify-center rounded-lg bg-blue-700 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-800"
+                  >
+                    Sign In
+                  </Link>
+                  <Link
+                    to="/register"
+                    className="ll-btn flex min-h-[44px] w-full items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Create Campus Account
+                  </Link>
+                </>
+              )}
+            </div>
+          </m.div>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

@@ -23,7 +23,7 @@ export default function MobileBottomNav() {
               to={item.to}
               end={item.end}
               className={({ isActive }) =>
-                `flex min-h-[44px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium whitespace-nowrap transition-colors duration-150 ${
+                `ll-nav-item ll-icon flex min-h-[44px] flex-col items-center justify-center gap-0.5 px-1 text-[11px] font-medium whitespace-nowrap ${
                   isActive
                     ? 'text-blue-700'
                     : 'text-slate-500 hover:text-slate-900'

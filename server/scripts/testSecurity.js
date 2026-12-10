@@ -144,11 +144,11 @@ async function run() {
     process.env.BLOCKCHAIN_CHAIN_ID = '31337';
     process.env.CONTRACT_ADDRESS = contractAddress;
 
-    const [{ createApp }, { closeDb }] = await Promise.all([
+    const [{ createApp }, { closeDatabase }] = await Promise.all([
       import('../index.js'),
       import('../config/db.js'),
     ]);
-    closeDbFn = closeDb;
+    closeDbFn = closeDatabase;
 
     const app = await createApp({ withVite: false });
     server = await new Promise((resolve) => {
@@ -839,6 +839,69 @@ async function run() {
       body: { title: 'Tampered Title Attempt' },
     });
     assert.equal(editAnchored.status, 409);
+
+    // Cross-item txHash replay on confirm-register MUST fail with 409
+    const otherItemForm = new FormData();
+    otherItemForm.set('reportType', 'FOUND');
+    otherItemForm.set('title', 'Second Anchored Test Item');
+    otherItemForm.set('category', 'Electronics');
+    otherItemForm.set('location', 'Math Hall 105');
+    otherItemForm.set('dateOccurred', '2026-04-11');
+    otherItemForm.set(
+      'description',
+      'Another test item to verify txHash cannot be replayed across items.'
+    );
+    const otherItemRes = await apiFetch(baseUrl, '/api/items', {
+      method: 'POST',
+      token: s1Token,
+      body: otherItemForm,
+    });
+    assert.equal(otherItemRes.status, 201);
+    const otherCode = otherItemRes.data.item.itemCode;
+
+    const replayConfirm = await apiFetch(
+      baseUrl,
+      `/api/blockchain/items/${otherCode}/confirm-register`,
+      {
+        method: 'POST',
+        token: adminToken,
+        body: { txHash: receipt.hash },
+      }
+    );
+    assert.equal(replayConfirm.status, 409);
+
+    // Closing an anchored item on-chain cleanly closes its pending claim and notifies claimant
+    const prepClose = await apiFetch(
+      baseUrl,
+      `/api/blockchain/items/${chainCode}/prepare-close`,
+      {
+        method: 'POST',
+        token: adminToken,
+        body: { adminNotes: 'Item returned via security office verification.' },
+      }
+    );
+    assert.equal(prepClose.status, 200);
+    const closeTx = await contract.closeItem(prepClose.data.itemCode, prepClose.data.reasonHash);
+    const closeReceipt = await closeTx.wait();
+    const confirmClose = await apiFetch(
+      baseUrl,
+      `/api/blockchain/items/${chainCode}/confirm-close`,
+      {
+        method: 'POST',
+        token: adminToken,
+        body: { intentId: prepClose.data.intentId, txHash: closeReceipt.hash },
+      }
+    );
+    assert.equal(confirmClose.status, 200);
+
+    const s2ClaimsAfterClose = await apiFetch(baseUrl, '/api/claims/mine', {
+      token: s2Token,
+    });
+    assert.equal(s2ClaimsAfterClose.status, 200);
+    const closedPendingClaim = s2ClaimsAfterClose.data.claims.find(
+      (c) => c.itemCode === chainCode
+    );
+    assert.equal(closedPendingClaim?.status, 'REJECTED');
 
     // Check health endpoint security headers
     const health = await apiFetch(baseUrl, '/api/health');

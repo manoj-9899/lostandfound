@@ -6,6 +6,13 @@
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 }
 
+:root {
+  --ll-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --ll-dur-fast: 140ms;
+  --ll-dur-base: 200ms;
+  --ll-dur-slow: 260ms;
+}
+
 @layer base {
   html {
     font-family: var(--font-sans);
@@ -21,11 +28,127 @@
   }
 }
 
+@layer components {
+  /* Buttons & button-styled links: smooth hover, press, and tap feedback */
+  .ll-btn {
+    transition:
+      transform var(--ll-dur-fast) var(--ll-ease),
+      background-color var(--ll-dur-fast) var(--ll-ease),
+      border-color var(--ll-dur-fast) var(--ll-ease),
+      color var(--ll-dur-fast) var(--ll-ease),
+      box-shadow var(--ll-dur-fast) var(--ll-ease),
+      opacity var(--ll-dur-fast) var(--ll-ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ll-btn:active:not(:disabled) {
+    transform: scale(0.98);
+  }
+
+  /* Static cards: clean border/shadow settle */
+  .ll-card {
+    transition:
+      border-color var(--ll-dur-base) var(--ll-ease),
+      box-shadow var(--ll-dur-base) var(--ll-ease);
+  }
+
+  /* Interactive cards & shortcut tiles: subtle hover elevation + tap settle */
+  .ll-card-interactive {
+    transition:
+      transform var(--ll-dur-base) var(--ll-ease),
+      border-color var(--ll-dur-base) var(--ll-ease),
+      background-color var(--ll-dur-base) var(--ll-ease),
+      box-shadow var(--ll-dur-base) var(--ll-ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (hover: hover) {
+    .ll-card-interactive:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px -16px rgba(15, 23, 42, 0.18);
+    }
+  }
+
+  .ll-card-interactive:active {
+    transform: translateY(0) scale(0.992);
+  }
+
+  /* Form inputs, textareas & selects: smooth border and focus-ring transition */
+  .ll-input {
+    transition:
+      border-color var(--ll-dur-fast) var(--ll-ease),
+      box-shadow var(--ll-dur-fast) var(--ll-ease),
+      background-color var(--ll-dur-fast) var(--ll-ease);
+  }
+
+  /* Navigation items: smooth active-state and press transition */
+  .ll-nav-item {
+    transition:
+      transform var(--ll-dur-fast) var(--ll-ease),
+      background-color var(--ll-dur-fast) var(--ll-ease),
+      color var(--ll-dur-fast) var(--ll-ease);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .ll-nav-item:active {
+    transform: scale(0.985);
+  }
+
+  /* Subtle icon micro-feedback */
+  .ll-icon {
+    transition: transform var(--ll-dur-fast) var(--ll-ease);
+  }
+
+  /* Unified lightweight skeleton shimmer */
+  .ll-skeleton {
+    background: linear-gradient(
+      90deg,
+      #f1f5f9 0%,
+      #e2e8f0 45%,
+      #f1f5f9 90%
+    );
+    background-size: 200% 100%;
+    animation: ll-shimmer 1.4s var(--ll-ease) infinite;
+  }
+
+  /* Subtle validation nudge for invalid fields / alert containers */
+  .ll-fade-in {
+    animation: ll-fade-up var(--ll-dur-base) var(--ll-ease) both;
+  }
+}
+
+@keyframes ll-shimmer {
+  0% {
+    background-position: 100% 0;
+  }
+  100% {
+    background-position: -100% 0;
+  }
+}
+
+@keyframes ll-fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .ll-btn:active:not(:disabled),
+  .ll-card-interactive:hover,
+  .ll-card-interactive:active,
+  .ll-nav-item:active {
+    transform: none !important;
   }
 }

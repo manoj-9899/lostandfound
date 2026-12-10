@@ -447,13 +447,14 @@ router.patch(
         });
       }
 
+      const body = req.body || {};
       const mergedBody = {
-        reportType: req.body.reportType || existing.report_type,
-        title: req.body.title ?? existing.title,
-        category: req.body.category ?? existing.category,
-        description: req.body.description ?? existing.description,
-        location: req.body.location ?? existing.location,
-        dateOccurred: req.body.dateOccurred ?? existing.date_occurred,
+        reportType: body.reportType || existing.report_type,
+        title: body.title ?? existing.title,
+        category: body.category ?? existing.category,
+        description: body.description ?? existing.description,
+        location: body.location ?? existing.location,
+        dateOccurred: body.dateOccurred ?? existing.date_occurred,
       };
 
       const validation = validateItemInput(mergedBody);

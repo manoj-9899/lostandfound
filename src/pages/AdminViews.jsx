@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { AnimatePresence, m } from 'motion/react';
 import {
   Blocks,
   CheckCircle2,
@@ -12,6 +13,13 @@ import {
   Users,
   Wallet,
 } from 'lucide-react';
+import { LL_TRANSITION, LL_VARIANTS } from '../config/motion';
+import {
+  ListCardsSkeleton,
+  SkeletonLine,
+  StatusBanner,
+  TableRowsSkeleton,
+} from '../components/common/MotionPrimitives';
 import { useLayoutRole } from '../context/LayoutRoleContext';
 import { useAdminWallet } from '../context/WalletContext';
 import { api } from '../services/api';
@@ -45,7 +53,7 @@ function AdminRoleGate({ children }) {
 
   if (!isAdmin) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
+      <div className="ll-card ll-fade-in rounded-xl border border-slate-200 bg-white p-6 sm:p-8">
         <div className="flex items-start gap-3.5">
           <ShieldAlert
             className="mt-0.5 h-5 w-5 shrink-0 text-amber-600"
@@ -65,13 +73,13 @@ function AdminRoleGate({ children }) {
             <div className="flex flex-wrap gap-3">
               <Link
                 to="/login"
-                className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-800"
+                className="ll-btn inline-flex min-h-[40px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
               >
                 Sign In as Admin
               </Link>
               <Link
                 to="/dashboard"
-                className="inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 transition-colors hover:bg-slate-50"
+                className="ll-btn inline-flex min-h-[40px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
               >
                 Return to Dashboard
               </Link>
@@ -99,7 +107,7 @@ function AdminWalletPromptBar() {
   }
 
   return (
-    <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="ll-card flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:flex-row sm:items-center sm:justify-between">
       <div className="text-xs text-slate-700 space-y-0.5">
         <p className="font-semibold text-slate-900">
           {!nodeReady
@@ -118,7 +126,7 @@ function AdminWalletPromptBar() {
       <button
         type="button"
         onClick={() => setWalletModalOpen(true)}
-        className="inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 whitespace-nowrap shrink-0 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
+        className="ll-btn ll-icon inline-flex min-h-[38px] items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 whitespace-nowrap shrink-0 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
       >
         <Wallet className="h-3.5 w-3.5 text-blue-700 shrink-0" aria-hidden="true" />
         <span>
@@ -184,7 +192,7 @@ export function AdminOverviewPage() {
           <button
             type="button"
             onClick={() => setWalletModalOpen(true)}
-            className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 whitespace-nowrap shrink-0 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
+            className="ll-btn ll-icon inline-flex min-h-[42px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-800 whitespace-nowrap shrink-0 hover:border-blue-300 hover:bg-blue-50 hover:text-blue-800"
           >
             <Wallet className="h-4 w-4 text-blue-700 shrink-0" aria-hidden="true" />
             <span>
@@ -195,46 +203,79 @@ export function AdminOverviewPage() {
           </button>
         </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
-          >
-            {error}
-          </div>
-        )}
+        <StatusBanner
+          show={Boolean(error)}
+          role="alert"
+          className="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-xs font-medium text-red-800"
+        >
+          {error}
+        </StatusBanner>
 
         {/* Queue metrics */}
-        <div className="grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white sm:grid-cols-4 sm:divide-x sm:divide-y-0">
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">Pending Review</p>
-            <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {loading || !stats ? '—' : stats.pendingReview}
+        <div className="ll-card grid grid-cols-1 divide-y divide-slate-200 rounded-xl border border-slate-200 bg-white md:grid-cols-4 md:divide-x md:divide-y-0">
+          <div className="flex items-center justify-between gap-4 p-4 md:block md:p-5">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-700 md:font-medium md:text-slate-500">
+                Pending Review
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500 md:hidden">
+                Off-chain intake queue
+              </p>
+            </div>
+            <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums shrink-0 md:mt-2">
+              {loading || !stats ? <SkeletonLine className="h-7 w-10" /> : stats.pendingReview}
+            </div>
+            <p className="mt-1 hidden text-xs text-slate-500 md:block">
+              Off-chain intake queue
             </p>
-            <p className="mt-1 text-xs text-slate-500">Off-chain intake queue</p>
           </div>
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">Claims to Review</p>
-            <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {loading || !stats ? '—' : stats.claimsToReview}
+          <div className="flex items-center justify-between gap-4 p-4 md:block md:p-5">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-700 md:font-medium md:text-slate-500">
+                Claims to Review
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500 md:hidden">
+                Private proof checks
+              </p>
+            </div>
+            <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums shrink-0 md:mt-2">
+              {loading || !stats ? <SkeletonLine className="h-7 w-10" /> : stats.claimsToReview}
+            </div>
+            <p className="mt-1 hidden text-xs text-slate-500 md:block">
+              Private proof checks
             </p>
-            <p className="mt-1 text-xs text-slate-500">Private proof checks</p>
           </div>
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">On-Chain Anchored</p>
-            <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {loading || !stats ? '—' : stats.onChainRegistered}
-            </p>
-            <p className="mt-1 text-xs text-slate-500">
+          <div className="flex items-center justify-between gap-4 p-4 md:block md:p-5">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-700 md:font-medium md:text-slate-500">
+                On-Chain Anchored
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500 md:hidden">
+                {stats ? `${stats.readyForHandover} ready for handover` : 'Verified items'}
+              </p>
+            </div>
+            <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums shrink-0 md:mt-2">
+              {loading || !stats ? <SkeletonLine className="h-7 w-10" /> : stats.onChainRegistered}
+            </div>
+            <p className="mt-1 hidden text-xs text-slate-500 md:block">
               {stats ? `${stats.readyForHandover} ready for handover` : 'Verified items'}
             </p>
           </div>
-          <div className="p-5">
-            <p className="text-xs font-medium text-slate-500">Confirmed Handovers</p>
-            <p className="mt-2 font-mono text-2xl font-semibold text-slate-900 tabular-nums">
-              {loading || !stats ? '—' : stats.confirmedHandovers}
+          <div className="flex items-center justify-between gap-4 p-4 md:block md:p-5">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold text-slate-700 md:font-medium md:text-slate-500">
+                Confirmed Handovers
+              </p>
+              <p className="mt-0.5 text-xs text-slate-500 md:hidden">
+                Completed returns
+              </p>
+            </div>
+            <div className="font-mono text-2xl font-semibold text-slate-900 tabular-nums shrink-0 md:mt-2">
+              {loading || !stats ? <SkeletonLine className="h-7 w-10" /> : stats.confirmedHandovers}
+            </div>
+            <p className="mt-1 hidden text-xs text-slate-500 md:block">
+              Completed returns
             </p>
-            <p className="mt-1 text-xs text-slate-500">Completed returns</p>
           </div>
         </div>
 
@@ -242,7 +283,7 @@ export function AdminOverviewPage() {
         <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
           <Link
             to="/admin/items"
-            className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300"
+            className="ll-card-interactive ll-icon group rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-300"
           >
             <FileCheck2 className="h-5 w-5 text-blue-700" aria-hidden="true" />
             <h2 className="mt-3 font-display text-base font-semibold text-slate-900">
@@ -256,7 +297,7 @@ export function AdminOverviewPage() {
 
           <Link
             to="/admin/claims"
-            className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300"
+            className="ll-card-interactive ll-icon group rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-300"
           >
             <Scale className="h-5 w-5 text-blue-700" aria-hidden="true" />
             <h2 className="mt-3 font-display text-base font-semibold text-slate-900">
@@ -270,7 +311,7 @@ export function AdminOverviewPage() {
 
           <Link
             to="/admin/users"
-            className="rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-blue-300"
+            className="ll-card-interactive ll-icon group rounded-xl border border-slate-200 bg-white p-5 hover:border-blue-300"
           >
             <Users className="h-5 w-5 text-blue-700" aria-hidden="true" />
             <h2 className="mt-3 font-display text-base font-semibold text-slate-900">
@@ -284,7 +325,7 @@ export function AdminOverviewPage() {
         </div>
 
         {/* Real Verified Blockchain Registry Activity */}
-        <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+        <div className="ll-card overflow-hidden rounded-xl border border-slate-200 bg-white">
           <div className="flex flex-col gap-3 border-b border-slate-200 px-6 py-4 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900 flex items-center gap-2">
@@ -319,7 +360,7 @@ export function AdminOverviewPage() {
               type="button"
               onClick={loadOverview}
               disabled={loading}
-              className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
+              className="ll-btn ll-icon inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
             >
               <RefreshCw
                 className={`h-3.5 w-3.5 ${loading ? 'animate-spin' : ''}`}
@@ -329,7 +370,11 @@ export function AdminOverviewPage() {
             </button>
           </div>
 
-          {activity.transactions.length === 0 ? (
+          {loading && activity.transactions.length === 0 ? (
+            <div className="p-6">
+              <TableRowsSkeleton rows={3} />
+            </div>
+          ) : activity.transactions.length === 0 ? (
             <div className="px-6 py-10 text-center text-sm text-slate-500">
               No verified blockchain transactions recorded yet. Register an
               approved report on-chain from Review Reports to see real
@@ -350,7 +395,7 @@ export function AdminOverviewPage() {
                 </thead>
                 <tbody className="divide-y divide-slate-200">
                   {activity.transactions.map((tx) => (
-                    <tr key={tx.id} className="hover:bg-slate-50/70">
+                    <tr key={tx.id} className="transition-colors duration-150 hover:bg-slate-50/70">
                       <td className="px-6 py-3 whitespace-nowrap">
                         <Link
                           to={`/items/${tx.itemCode}`}
@@ -575,7 +620,7 @@ export function AdminItemsPage() {
         <AdminWalletPromptBar />
 
         {/* Filter bar */}
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+        <div className="ll-card flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -587,7 +632,7 @@ export function AdminItemsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by code, title, location, or reporter..."
               aria-label="Search reports"
-              className="block min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 py-2 text-sm text-slate-900"
+              className="ll-input block min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -595,7 +640,7 @@ export function AdminItemsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter reports by status"
-            className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+            className="ll-input min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
           >
             <option value="ALL">All Statuses</option>
             <option value="PENDING_REVIEW">PENDING_REVIEW</option>
@@ -608,25 +653,22 @@ export function AdminItemsPage() {
           </select>
         </div>
 
-        {feedback.message && (
-          <div
-            role={feedback.type === 'error' ? 'alert' : 'status'}
-            className={`rounded-lg border px-4 py-3 text-xs font-medium ${
-              feedback.type === 'error'
-                ? 'border-red-200 bg-red-50 text-red-800'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
-            }`}
-          >
-            {feedback.message}
-          </div>
-        )}
+        <StatusBanner
+          show={Boolean(feedback.message)}
+          role={feedback.type === 'error' ? 'alert' : 'status'}
+          className={`rounded-lg border px-4 py-3 text-xs font-medium ${
+            feedback.type === 'error'
+              ? 'border-red-200 bg-red-50 text-red-800'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+          }`}
+        >
+          {feedback.message}
+        </StatusBanner>
 
         {loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
-            Loading reports...
-          </div>
+          <ListCardsSkeleton count={3} />
         ) : items.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+          <div className="ll-card ll-fade-in rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
             <FileCheck2 className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
             <h2 className="mt-3 font-display text-base font-semibold text-slate-900">
               No Reports Match Your Filter
@@ -651,7 +693,7 @@ export function AdminItemsPage() {
               return (
                 <div
                   key={item.id}
-                  className="rounded-xl border border-slate-200 bg-white p-5 space-y-4"
+                  className="ll-card rounded-xl border border-slate-200 bg-white p-5 space-y-4"
                 >
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
                     <div className="space-y-1">
@@ -710,7 +752,7 @@ export function AdminItemsPage() {
                               prev === item.id ? null : item.id
                             )
                           }
-                          className={`inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap transition-colors ${
+                          className={`ll-btn ll-icon inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium whitespace-nowrap ${
                             expandedQrId === item.id
                               ? 'border-blue-300 bg-blue-50 text-blue-800'
                               : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
@@ -724,7 +766,7 @@ export function AdminItemsPage() {
                         type="button"
                         disabled={isBusy}
                         onClick={() => handleSyncItem(item)}
-                        className="inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
+                        className="ll-btn ll-icon inline-flex min-h-[36px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-600 hover:bg-slate-50 disabled:opacity-50"
                         title="Reconcile SQLite status with live smart contract state"
                       >
                         <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -732,7 +774,7 @@ export function AdminItemsPage() {
                       </button>
                       <Link
                         to={`/items/${item.itemCode}`}
-                        className="inline-flex min-h-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50"
+                        className="ll-btn inline-flex min-h-[36px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50"
                       >
                         View Details
                       </Link>
@@ -741,15 +783,26 @@ export function AdminItemsPage() {
 
                   <p className="text-sm text-slate-700">{item.description}</p>
 
-                  {expandedQrId === item.id &&
-                    item.reportType === 'FOUND' &&
-                    item.onChainRegistered && (
-                      <ItemQrCard
-                        itemCode={item.itemCode}
-                        title={item.title}
-                        compact
-                      />
-                    )}
+                  <AnimatePresence>
+                    {expandedQrId === item.id &&
+                      item.reportType === 'FOUND' &&
+                      item.onChainRegistered && (
+                        <m.div
+                          variants={LL_VARIANTS.dropdown}
+                          initial="initial"
+                          animate="animate"
+                          exit="exit"
+                          transition={LL_TRANSITION.fast}
+                          className="origin-top"
+                        >
+                          <ItemQrCard
+                            itemCode={item.itemCode}
+                            title={item.title}
+                            compact
+                          />
+                        </m.div>
+                      )}
+                  </AnimatePresence>
 
                   {(item.status === 'PENDING_REVIEW' || canClose) && (
                     <div className="flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center">
@@ -764,7 +817,7 @@ export function AdminItemsPage() {
                         }
                         placeholder="Optional office review note..."
                         aria-label={`Review note for ${item.itemCode}`}
-                        className="min-h-[38px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                        className="ll-input min-h-[38px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
                       />
 
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
@@ -773,7 +826,7 @@ export function AdminItemsPage() {
                             type="button"
                             disabled={isBusy}
                             onClick={() => handleRegisterOnChain(item)}
-                            className="inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60"
+                            className="ll-btn ll-icon inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60"
                           >
                             <Blocks className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                             <span>
@@ -790,7 +843,7 @@ export function AdminItemsPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleReview(item, 'APPROVE')}
-                              className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                              className="ll-btn inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
                             >
                               Approve Off-Chain
                             </button>
@@ -798,7 +851,7 @@ export function AdminItemsPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleReview(item, 'REJECT')}
-                              className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+                              className="ll-btn inline-flex min-h-[38px] items-center justify-center rounded-lg border border-red-200 bg-white px-3 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
                             >
                               Reject Report
                             </button>
@@ -814,7 +867,7 @@ export function AdminItemsPage() {
                                 ? handleCloseOnChain(item)
                                 : handleReview(item, 'CLOSE')
                             }
-                            className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
+                            className="ll-btn inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-300 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-60"
                           >
                             {busyKey === `chain-close-${item.id}`
                               ? 'Closing On-Chain...'
@@ -1034,7 +1087,7 @@ export function AdminClaimsPage() {
         <AdminWalletPromptBar />
 
         {/* Filter bar */}
-        <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
+        <div className="ll-card flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center">
           <div className="relative flex-1">
             <Search
               className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
@@ -1046,7 +1099,7 @@ export function AdminClaimsPage() {
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by item code, title, claimant name, or campus ID..."
               aria-label="Search ownership claims"
-              className="block min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 py-2 text-sm text-slate-900"
+              className="ll-input block min-h-[40px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -1054,7 +1107,7 @@ export function AdminClaimsPage() {
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
             aria-label="Filter claims by status"
-            className="min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700"
+            className="ll-input min-h-[40px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-medium text-slate-700 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
           >
             <option value="ALL">All Claims</option>
             <option value="PENDING">PENDING</option>
@@ -1063,25 +1116,22 @@ export function AdminClaimsPage() {
           </select>
         </div>
 
-        {feedback.message && (
-          <div
-            role={feedback.type === 'error' ? 'alert' : 'status'}
-            className={`rounded-lg border px-4 py-3 text-xs font-medium ${
-              feedback.type === 'error'
-                ? 'border-red-200 bg-red-50 text-red-800'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
-            }`}
-          >
-            {feedback.message}
-          </div>
-        )}
+        <StatusBanner
+          show={Boolean(feedback.message)}
+          role={feedback.type === 'error' ? 'alert' : 'status'}
+          className={`rounded-lg border px-4 py-3 text-xs font-medium ${
+            feedback.type === 'error'
+              ? 'border-red-200 bg-red-50 text-red-800'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+          }`}
+        >
+          {feedback.message}
+        </StatusBanner>
 
         {loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
-            Loading ownership claims...
-          </div>
+          <ListCardsSkeleton count={3} />
         ) : claims.length === 0 ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
+          <div className="ll-card ll-fade-in rounded-xl border border-slate-200 bg-white px-6 py-12 text-center">
             <Scale className="mx-auto h-8 w-8 text-slate-400" aria-hidden="true" />
             <h2 className="mt-3 font-display text-base font-semibold text-slate-900">
               No Ownership Claims Found
@@ -1100,7 +1150,7 @@ export function AdminClaimsPage() {
               return (
                 <div
                   key={claim.id}
-                  className="rounded-xl border border-slate-200 bg-white p-6 space-y-4"
+                  className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-4"
                 >
                   <div className="flex flex-wrap items-start justify-between gap-3">
                     <div className="space-y-1">
@@ -1183,14 +1233,14 @@ export function AdminClaimsPage() {
                         }
                         placeholder="Optional decision note for claimant..."
                         aria-label={`Decision note for claim ${claim.id}`}
-                        className="min-h-[38px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900"
+                        className="ll-input min-h-[38px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
                       />
                       <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
                           type="button"
                           disabled={claimBusy}
                           onClick={() => handleClaimDecision(claim, 'APPROVE')}
-                          className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60"
+                          className="ll-btn inline-flex min-h-[38px] items-center justify-center rounded-lg bg-blue-700 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-800 disabled:opacity-60"
                         >
                           {claimBusy
                             ? claim.itemOnChainRegistered
@@ -1204,7 +1254,7 @@ export function AdminClaimsPage() {
                           type="button"
                           disabled={claimBusy}
                           onClick={() => handleClaimDecision(claim, 'REJECT')}
-                          className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-red-200 bg-white px-3.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
+                          className="ll-btn inline-flex min-h-[38px] items-center justify-center rounded-lg border border-red-200 bg-white px-3.5 py-1.5 text-xs font-medium text-red-700 hover:bg-red-50 disabled:opacity-60"
                         >
                           {claim.itemOnChainRegistered
                             ? 'Reject On-Chain'
@@ -1243,13 +1293,13 @@ export function AdminClaimsPage() {
                             }
                             placeholder="e.g., Verified college ID card at Security Desk"
                             aria-label={`Handover verification note for ${claim.itemCode}`}
-                            className="min-h-[38px] flex-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs text-slate-900"
+                            className="ll-input min-h-[38px] flex-1 rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
                           />
                           <button
                             type="button"
                             disabled={handoverBusy}
                             onClick={() => handleConfirmHandover(claim)}
-                            className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-blue-700 px-4 py-1.5 text-xs font-medium text-white whitespace-nowrap hover:bg-blue-800 disabled:opacity-60"
+                            className="ll-btn inline-flex min-h-[38px] items-center justify-center rounded-lg bg-blue-700 px-4 py-1.5 text-xs font-medium text-white whitespace-nowrap hover:bg-blue-800 disabled:opacity-60"
                           >
                             {handoverBusy
                               ? claim.itemOnChainRegistered
@@ -1359,25 +1409,24 @@ export function AdminUsersPage() {
           </p>
         </div>
 
-        {feedback.message && (
-          <div
-            role={feedback.type === 'error' ? 'alert' : 'status'}
-            className={`rounded-lg border px-4 py-3 text-xs font-medium ${
-              feedback.type === 'error'
-                ? 'border-red-200 bg-red-50 text-red-800'
-                : 'border-emerald-200 bg-emerald-50 text-emerald-900'
-            }`}
-          >
-            {feedback.message}
-          </div>
-        )}
+        <StatusBanner
+          show={Boolean(feedback.message)}
+          role={feedback.type === 'error' ? 'alert' : 'status'}
+          className={`rounded-lg border px-4 py-3 text-xs font-medium ${
+            feedback.type === 'error'
+              ? 'border-red-200 bg-red-50 text-red-800'
+              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+          }`}
+        >
+          {feedback.message}
+        </StatusBanner>
 
         {loading ? (
-          <div className="rounded-xl border border-slate-200 bg-white px-6 py-10 text-center text-sm text-slate-500">
-            Loading user directory...
+          <div className="ll-card rounded-xl border border-slate-200 bg-white p-6">
+            <TableRowsSkeleton rows={4} />
           </div>
         ) : (
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="ll-card overflow-hidden rounded-xl border border-slate-200 bg-white">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[680px] border-collapse text-left text-sm">
                 <thead>
@@ -1395,7 +1444,7 @@ export function AdminUsersPage() {
                     const isSelf = currentUser?.id === u.id;
                     const isBusy = busyId === u.id;
                     return (
-                      <tr key={u.id} className="hover:bg-slate-50/70">
+                      <tr key={u.id} className="transition-colors duration-150 hover:bg-slate-50/70">
                         <td className="px-6 py-3 text-xs font-medium text-slate-900">
                           {u.fullName}
                         </td>
@@ -1423,7 +1472,7 @@ export function AdminUsersPage() {
                               type="button"
                               disabled={isBusy}
                               onClick={() => handleToggleStatus(u)}
-                              className="text-xs font-medium text-blue-700 hover:underline disabled:opacity-50"
+                              className="ll-btn text-xs font-medium text-blue-700 hover:underline disabled:opacity-50"
                             >
                               {isBusy
                                 ? 'Saving...'

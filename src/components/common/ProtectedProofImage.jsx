@@ -42,7 +42,11 @@ export default function ProtectedProofImage({ claimId, alt = 'Private ownership 
 
   if (!objectUrl) {
     return (
-      <div className="h-32 w-48 animate-pulse rounded-lg border border-slate-200 bg-slate-100" />
+      <div
+        role="status"
+        aria-label="Loading ownership proof"
+        className="ll-skeleton h-32 w-48 rounded-lg border border-slate-200"
+      />
     );
   }
 
@@ -50,7 +54,7 @@ export default function ProtectedProofImage({ claimId, alt = 'Private ownership 
     <img
       src={objectUrl}
       alt={alt}
-      className="max-h-48 rounded-lg border border-slate-200 object-contain bg-slate-50"
+      className="ll-fade-in max-h-48 rounded-lg border border-slate-200 object-contain bg-slate-50"
     />
   );
 }

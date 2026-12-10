@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+import { AnimatePresence, m } from 'motion/react';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -7,6 +8,11 @@ import {
   Pencil,
   Upload,
 } from 'lucide-react';
+import { LL_TRANSITION, LL_VARIANTS } from '../config/motion';
+import {
+  DetailRecordSkeleton,
+  StatusBanner,
+} from '../components/common/MotionPrimitives';
 import { useLayoutRole } from '../context/LayoutRoleContext';
 import { api } from '../services/api';
 import ProtectedProofImage from '../components/common/ProtectedProofImage';
@@ -154,16 +160,12 @@ export default function ItemDetailPage() {
   };
 
   if (loading) {
-    return (
-      <div className="rounded-xl border border-slate-200 bg-white px-6 py-12 text-center text-sm text-slate-500">
-        Loading item record...
-      </div>
-    );
+    return <DetailRecordSkeleton />;
   }
 
   if (error || !item) {
     return (
-      <div className="rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4">
+      <div className="ll-card ll-fade-in rounded-xl border border-slate-200 bg-white p-6 sm:p-8 space-y-4">
         <h1 className="font-display text-lg font-semibold text-slate-900">
           Item Unavailable
         </h1>
@@ -172,7 +174,7 @@ export default function ItemDetailPage() {
         </p>
         <Link
           to="/items"
-          className="inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+          className="ll-btn ll-icon inline-flex min-h-[40px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>Back to Browse Items</span>
@@ -193,7 +195,7 @@ export default function ItemDetailPage() {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <Link
           to={isAdmin ? '/admin/items' : '/items'}
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
+          className="ll-btn ll-icon inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
           <span>{isAdmin ? 'Back to Review Reports' : 'Back to Browse Items'}</span>
@@ -206,7 +208,7 @@ export default function ItemDetailPage() {
               setEditing(true);
               setEditFeedback({ type: '', message: '' });
             }}
-            className="inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
+            className="ll-btn ll-icon inline-flex min-h-[38px] items-center gap-2 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-800 hover:bg-slate-50"
           >
             <Pencil className="h-3.5 w-3.5" aria-hidden="true" />
             <span>Edit Report</span>
@@ -214,23 +216,22 @@ export default function ItemDetailPage() {
         )}
       </div>
 
-      {editFeedback.message && (
-        <div
-          role={editFeedback.type === 'error' ? 'alert' : 'status'}
-          className={`rounded-lg border px-4 py-3 text-xs font-medium ${
-            editFeedback.type === 'error'
-              ? 'border-red-200 bg-red-50 text-red-800'
-              : 'border-emerald-200 bg-emerald-50 text-emerald-900'
-          }`}
-        >
-          {editFeedback.message}
-        </div>
-      )}
+      <StatusBanner
+        show={Boolean(editFeedback.message)}
+        role={editFeedback.type === 'error' ? 'alert' : 'status'}
+        className={`rounded-lg border px-4 py-3 text-xs font-medium ${
+          editFeedback.type === 'error'
+            ? 'border-red-200 bg-red-50 text-red-800'
+            : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+        }`}
+      >
+        {editFeedback.message}
+      </StatusBanner>
 
       {/* Main item detail card */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
         <div className="lg:col-span-5">
-          <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+          <div className="ll-card overflow-hidden rounded-xl border border-slate-200 bg-white">
             {item.imageUrl ? (
               <img
                 src={item.imageUrl}
@@ -247,7 +248,7 @@ export default function ItemDetailPage() {
         </div>
 
         <div className="lg:col-span-7">
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+          <div className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-5">
             <div>
               <p className="text-xs text-slate-500">
                 <span className="font-mono font-semibold text-slate-800">
@@ -367,13 +368,13 @@ export default function ItemDetailPage() {
 
       {/* Direct public verification link for registered Lost items */}
       {item.reportType === 'LOST' && item.onChainRegistered && (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
+        <div className="ll-card flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-5 py-4">
           <p className="text-xs text-slate-600">
             This item is anchored on the campus blockchain and can be verified publicly without signing in.
           </p>
           <Link
             to={`/verify/${encodeURIComponent(item.itemCode)}`}
-            className="inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-blue-700 whitespace-nowrap hover:bg-blue-50"
+            className="ll-btn inline-flex min-h-[38px] items-center justify-center rounded-lg border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-blue-700 whitespace-nowrap hover:bg-blue-50"
           >
             Open Public Verification
           </Link>
@@ -381,11 +382,17 @@ export default function ItemDetailPage() {
       )}
 
       {/* Inline edit form when allowed */}
-      {editing && item.canEdit && (
-        <form
-          onSubmit={handleSaveEdit}
-          className="rounded-xl border border-slate-200 bg-white p-6 space-y-4"
-        >
+      <AnimatePresence>
+        {editing && item.canEdit && (
+          <m.form
+            variants={LL_VARIANTS.dropdown}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={LL_TRANSITION.fast}
+            onSubmit={handleSaveEdit}
+            className="ll-card origin-top rounded-xl border border-slate-200 bg-white p-6 space-y-4"
+          >
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <h2 className="font-display text-base font-semibold text-slate-900">
               Edit Item Report
@@ -409,7 +416,7 @@ export default function ItemDetailPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, reportType: e.target.value }))
                 }
-                className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
               >
                 <option value="LOST">LOST</option>
                 <option value="FOUND">FOUND</option>
@@ -424,7 +431,7 @@ export default function ItemDetailPage() {
                 onChange={(e) =>
                   setEditForm((prev) => ({ ...prev, category: e.target.value }))
                 }
-                className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900"
+                className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
               >
                 {CATEGORIES.map((cat) => (
                   <option key={cat} value={cat}>
@@ -446,7 +453,7 @@ export default function ItemDetailPage() {
                 setEditForm((prev) => ({ ...prev, title: e.target.value }))
               }
               required
-              className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+              className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -462,7 +469,7 @@ export default function ItemDetailPage() {
                   setEditForm((prev) => ({ ...prev, location: e.target.value }))
                 }
                 required
-                className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+                className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
               />
             </div>
             <div>
@@ -479,7 +486,7 @@ export default function ItemDetailPage() {
                   }))
                 }
                 required
-                className="mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm text-slate-900"
+                className="ll-input mt-1.5 block min-h-[42px] w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-mono text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
               />
             </div>
           </div>
@@ -495,7 +502,7 @@ export default function ItemDetailPage() {
                 setEditForm((prev) => ({ ...prev, description: e.target.value }))
               }
               required
-              className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900"
+              className="ll-input mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
             />
           </div>
 
@@ -509,7 +516,7 @@ export default function ItemDetailPage() {
             <div className="mt-1.5 flex items-center gap-3">
               <label
                 htmlFor="edit-item-image"
-                className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                className="ll-btn ll-icon inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
               >
                 <Upload className="h-4 w-4" aria-hidden="true" />
                 <span>{editImage ? 'Change Photo' : 'Upload New Photo'}</span>
@@ -531,24 +538,25 @@ export default function ItemDetailPage() {
             <button
               type="submit"
               disabled={editSaving}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-5 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
+              className="ll-btn inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-5 py-2 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
             >
               {editSaving ? 'Saving...' : 'Save Changes'}
             </button>
             <button
               type="button"
               onClick={() => setEditing(false)}
-              className="inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+              className="ll-btn inline-flex min-h-[42px] items-center justify-center rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
             >
               Cancel
             </button>
           </div>
-        </form>
-      )}
+          </m.form>
+        )}
+      </AnimatePresence>
 
       {/* Existing personal claim summary */}
       {item.myClaim && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-3">
+        <div className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="font-display text-base font-semibold text-slate-900 flex items-center gap-2">
               <ClipboardCheck className="h-4 w-4 text-blue-700" aria-hidden="true" />
@@ -575,7 +583,7 @@ export default function ItemDetailPage() {
       {/* Private ownership claim submission form */}
       {item.reportType === 'FOUND' &&
         (item.status === 'ACTIVE' || item.status === 'CLAIM_UNDER_REVIEW') && (
-          <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-4">
+          <div className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-4">
             <div>
               <h2 className="font-display text-base font-semibold text-slate-900">
                 Submit Ownership Claim
@@ -587,24 +595,23 @@ export default function ItemDetailPage() {
               </p>
             </div>
 
-            {claimFeedback.message && (
-              <div
-                role={claimFeedback.type === 'error' ? 'alert' : 'status'}
-                className={`rounded-lg border px-4 py-3 text-xs font-medium ${
-                  claimFeedback.type === 'error'
-                    ? 'border-red-200 bg-red-50 text-red-800'
-                    : 'border-emerald-200 bg-emerald-50 text-emerald-900'
-                }`}
-              >
-                {claimFeedback.message}
-              </div>
-            )}
+            <StatusBanner
+              show={Boolean(claimFeedback.message)}
+              role={claimFeedback.type === 'error' ? 'alert' : 'status'}
+              className={`rounded-lg border px-4 py-3 text-xs font-medium ${
+                claimFeedback.type === 'error'
+                  ? 'border-red-200 bg-red-50 text-red-800'
+                  : 'border-emerald-200 bg-emerald-50 text-emerald-900'
+              }`}
+            >
+              {claimFeedback.message}
+            </StatusBanner>
 
             {!isAuthenticated ? (
               <div className="pt-1">
                 <Link
                   to="/login"
-                  className="inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
+                  className="ll-btn inline-flex min-h-[42px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-sm font-medium text-white hover:bg-blue-800"
                 >
                   Sign In to Submit a Claim
                 </Link>
@@ -636,7 +643,7 @@ export default function ItemDetailPage() {
                     placeholder="Describe unique identifying features only the owner would know (minimum 15 characters)..."
                     minLength={15}
                     required
-                    className="mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+                    className="ll-input mt-1.5 block w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm text-slate-900 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
                   />
                 </div>
 
@@ -650,7 +657,7 @@ export default function ItemDetailPage() {
                   <div className="mt-1.5 flex items-center gap-3">
                     <label
                       htmlFor="claim-proof-image"
-                      className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
+                      className="ll-btn ll-icon inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50"
                     >
                       <Upload className="h-4 w-4" aria-hidden="true" />
                       <span>
@@ -673,7 +680,7 @@ export default function ItemDetailPage() {
                 <button
                   type="submit"
                   disabled={claimSubmitting}
-                  className="inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-blue-800 disabled:opacity-60"
+                  className="ll-btn inline-flex min-h-[44px] items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white hover:bg-blue-800 disabled:opacity-60"
                 >
                   {claimSubmitting ? 'Submitting Claim...' : 'Submit Ownership Claim'}
                 </button>

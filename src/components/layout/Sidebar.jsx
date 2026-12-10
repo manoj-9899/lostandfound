@@ -25,10 +25,10 @@ export function SidebarNavContent({ onNavigate }) {
         end={item.end}
         onClick={onNavigate}
         className={({ isActive }) =>
-          `flex min-h-[40px] items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
+          `ll-nav-item ll-icon flex min-h-[44px] lg:min-h-[40px] items-center gap-3 rounded-xl lg:rounded-lg px-3 py-2 text-sm whitespace-nowrap focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 ${
             isActive
-              ? 'bg-blue-50 text-blue-700'
-              : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'
+              ? 'bg-blue-50 font-semibold text-blue-700'
+              : 'font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900'
           }`
         }
       >
@@ -45,7 +45,7 @@ export function SidebarNavContent({ onNavigate }) {
   return (
     <div className="flex h-full flex-col">
       {/* Sidebar brand header */}
-      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5">
+      <div className="flex h-16 shrink-0 items-center justify-between border-b border-slate-200 px-5 pr-14 lg:pr-5">
         <BrandLogo to="/" />
       </div>
 
@@ -81,7 +81,7 @@ export function SidebarNavContent({ onNavigate }) {
               if (onNavigate) onNavigate();
               setWalletModalOpen(true);
             }}
-            className="flex min-h-[40px] w-full items-center justify-between gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-800 transition-colors duration-150 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="ll-btn ll-icon flex min-h-[44px] lg:min-h-[40px] w-full items-center justify-between gap-2 rounded-xl lg:rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-left text-xs font-medium text-slate-800 hover:border-blue-200 hover:bg-blue-50 hover:text-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <span className="flex items-center gap-2 truncate">
               <Wallet className="h-4 w-4 shrink-0 text-blue-700" aria-hidden="true" />
@@ -114,7 +114,7 @@ export function SidebarNavContent({ onNavigate }) {
             <button
               type="button"
               onClick={handleSignOut}
-              className="flex min-h-[40px] w-full items-center gap-2.5 rounded-lg px-3 py-2 text-xs font-medium text-slate-600 transition-colors duration-150 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+              className="ll-btn ll-icon flex min-h-[44px] lg:min-h-[40px] w-full items-center gap-2.5 rounded-xl lg:rounded-lg px-3 py-2 text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
             >
               <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" />
               <span>Sign Out</span>
@@ -124,7 +124,7 @@ export function SidebarNavContent({ onNavigate }) {
           <Link
             to="/login"
             onClick={onNavigate}
-            className="flex min-h-[40px] items-center justify-center gap-2 rounded-lg bg-blue-700 px-3 py-2 text-xs font-medium text-white transition-colors duration-150 hover:bg-blue-800"
+            className="ll-btn ll-icon flex min-h-[44px] lg:min-h-[40px] items-center justify-center gap-2 rounded-xl lg:rounded-lg bg-blue-700 px-3 py-2 text-xs font-medium text-white hover:bg-blue-800"
           >
             <LogIn className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Sign In to LostLink</span>

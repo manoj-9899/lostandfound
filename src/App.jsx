@@ -1,4 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { LostLinkMotionProvider } from './components/common/MotionPrimitives';
 import { LayoutRoleProvider } from './context/LayoutRoleContext';
 import { WalletProvider } from './context/WalletContext';
 import PublicLayout from './components/layout/PublicLayout';
@@ -22,8 +23,9 @@ import {
 
 export default function App() {
   return (
-    <LayoutRoleProvider>
-      <WalletProvider>
+    <LostLinkMotionProvider>
+      <LayoutRoleProvider>
+        <WalletProvider>
         <BrowserRouter>
         <Routes>
           {/* Public site & no-login QR verification routes */}
@@ -52,7 +54,8 @@ export default function App() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
         </BrowserRouter>
-      </WalletProvider>
-    </LayoutRoleProvider>
+        </WalletProvider>
+      </LayoutRoleProvider>
+    </LostLinkMotionProvider>
   );
 }

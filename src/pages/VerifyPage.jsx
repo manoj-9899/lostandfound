@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { AnimatePresence, m } from 'motion/react';
 import {
   AlertTriangle,
   Blocks,
@@ -11,6 +12,11 @@ import {
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
+import { LL_TRANSITION, LL_VARIANTS } from '../config/motion';
+import {
+  DetailRecordSkeleton,
+  StatusBanner,
+} from '../components/common/MotionPrimitives';
 import { api } from '../services/api';
 import { truncateAddress, truncateHash } from '../services/blockchainClient';
 import QrScannerPanel from '../components/verification/QrScannerPanel';
@@ -149,7 +155,7 @@ export default function VerifyPage() {
       {/* Lookup + QR scan toolbar */}
       <form
         onSubmit={handleLookup}
-        className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:p-5"
+        className="ll-card flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4 sm:flex-row sm:items-center sm:p-5"
       >
         <div className="relative flex-1">
           <Search
@@ -162,7 +168,7 @@ export default function VerifyPage() {
             onChange={(e) => setInputCode(e.target.value)}
             placeholder="Enter Item Code (e.g., LL-2026-0001)"
             aria-label="Campus item code"
-            className="block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2 font-mono text-sm text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
+            className="ll-input block min-h-[44px] w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 py-2 font-mono text-sm text-slate-900 placeholder:font-sans placeholder:text-slate-400 focus:border-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-700/20"
           />
         </div>
 
@@ -170,7 +176,7 @@ export default function VerifyPage() {
           <button
             type="submit"
             disabled={loading}
-            className="inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-blue-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+            className="ll-btn inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap hover:bg-blue-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
           >
             {loading ? 'Verifying...' : 'Verify Record'}
           </button>
@@ -178,7 +184,7 @@ export default function VerifyPage() {
           <button
             type="button"
             onClick={() => setScannerOpen((prev) => !prev)}
-            className={`inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-150 ${
+            className={`ll-btn ll-icon inline-flex min-h-[44px] flex-1 sm:flex-none items-center justify-center gap-2 rounded-lg border px-4 py-2.5 text-sm font-medium whitespace-nowrap ${
               scannerOpen
                 ? 'border-blue-300 bg-blue-50 text-blue-800'
                 : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50'
@@ -191,37 +197,43 @@ export default function VerifyPage() {
       </form>
 
       {/* Mobile & desktop QR scanner */}
-      {scannerOpen && (
-        <QrScannerPanel
-          onDetected={handleQrDetected}
-          onClose={() => setScannerOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {scannerOpen && (
+          <m.div
+            variants={LL_VARIANTS.dropdown}
+            initial="initial"
+            animate="animate"
+            exit="exit"
+            transition={LL_TRANSITION.fast}
+            className="origin-top"
+          >
+            <QrScannerPanel
+              onDetected={handleQrDetected}
+              onClose={() => setScannerOpen(false)}
+            />
+          </m.div>
+        )}
+      </AnimatePresence>
 
       {/* Network failure state */}
-      {networkError && (
-        <div
-          role="alert"
-          className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-900 flex items-start gap-3"
-        >
-          <ShieldAlert className="h-5 w-5 shrink-0 text-red-700 mt-0.5" aria-hidden="true" />
-          <div className="space-y-1">
-            <p className="font-semibold">Verification Service Unreachable</p>
-            <p className="text-xs text-red-800">{networkError}</p>
-          </div>
+      <StatusBanner
+        show={Boolean(networkError)}
+        role="alert"
+        className="rounded-xl border border-red-200 bg-red-50 p-5 text-sm text-red-900 flex items-start gap-3"
+      >
+        <ShieldAlert className="h-5 w-5 shrink-0 text-red-700 mt-0.5" aria-hidden="true" />
+        <div className="space-y-1">
+          <p className="font-semibold">Verification Service Unreachable</p>
+          <p className="text-xs text-red-800">{networkError}</p>
         </div>
-      )}
+      </StatusBanner>
 
       {/* Loading skeleton */}
-      {loading && (
-        <div className="rounded-xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-          Recomputing SHA-256 fingerprint and checking live smart contract record...
-        </div>
-      )}
+      {loading && <DetailRecordSkeleton />}
 
       {/* Empty landing state before any lookup */}
       {!loading && !itemCode && !networkError && (
-        <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-6">
+        <div className="ll-card ll-fade-in rounded-xl border border-slate-200 bg-white p-6 space-y-6">
           <div className="flex flex-col items-start gap-4 sm:flex-row sm:items-center">
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-xl bg-slate-100 text-slate-700 shrink-0">
               <QrCode className="h-6 w-6" aria-hidden="true" />
@@ -276,11 +288,11 @@ export default function VerifyPage() {
 
       {/* Verification outcome banner (VERIFIED / MISMATCHED / UNAVAILABLE) */}
       {!loading && result && (
-        <div className="space-y-6">
+        <div className="ll-fade-in space-y-6">
           {verificationState === 'VERIFIED' && (
             <div
               role="status"
-              className="rounded-xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6"
+              className="ll-card rounded-xl border border-emerald-200 bg-emerald-50 p-5 sm:p-6"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
@@ -304,7 +316,7 @@ export default function VerifyPage() {
                 <button
                   type="button"
                   onClick={() => runVerification(itemCode)}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-xs font-medium text-emerald-900 whitespace-nowrap shrink-0 hover:bg-emerald-100/60"
+                  className="ll-btn ll-icon inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3.5 py-2 text-xs font-medium text-emerald-900 whitespace-nowrap shrink-0 hover:bg-emerald-100/60"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Re-Verify</span>
@@ -316,7 +328,7 @@ export default function VerifyPage() {
           {verificationState === 'MISMATCHED' && (
             <div
               role="alert"
-              className="rounded-xl border border-red-200 bg-red-50 p-5 sm:p-6"
+              className="ll-card rounded-xl border border-red-200 bg-red-50 p-5 sm:p-6"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
@@ -340,7 +352,7 @@ export default function VerifyPage() {
                 <button
                   type="button"
                   onClick={() => runVerification(itemCode)}
-                  className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-white px-3.5 py-2 text-xs font-medium text-red-900 whitespace-nowrap shrink-0 hover:bg-red-100/60"
+                  className="ll-btn ll-icon inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-red-300 bg-white px-3.5 py-2 text-xs font-medium text-red-900 whitespace-nowrap shrink-0 hover:bg-red-100/60"
                 >
                   <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Re-Check</span>
@@ -352,7 +364,7 @@ export default function VerifyPage() {
           {verificationState === 'UNAVAILABLE' && (
             <div
               role="status"
-              className="rounded-xl border border-amber-200 bg-amber-50 p-5 sm:p-6"
+              className="ll-card rounded-xl border border-amber-200 bg-amber-50 p-5 sm:p-6"
             >
               <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
@@ -384,7 +396,7 @@ export default function VerifyPage() {
                   <button
                     type="button"
                     onClick={() => runVerification(itemCode)}
-                    className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3.5 py-2 text-xs font-medium text-amber-900 whitespace-nowrap shrink-0 hover:bg-amber-100/60"
+                    className="ll-btn ll-icon inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-amber-300 bg-white px-3.5 py-2 text-xs font-medium text-amber-900 whitespace-nowrap shrink-0 hover:bg-amber-100/60"
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Retry</span>
@@ -398,7 +410,7 @@ export default function VerifyPage() {
           {item && (
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
               <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <div className="ll-card overflow-hidden rounded-xl border border-slate-200 bg-white">
                   {item.imageUrl ? (
                     <img
                       src={item.imageUrl}
@@ -415,7 +427,7 @@ export default function VerifyPage() {
               </div>
 
               <div className="lg:col-span-7">
-                <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+                <div className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-5">
                   <div>
                     <p className="text-xs text-slate-500">
                       <span className="font-mono font-semibold text-slate-900">
@@ -494,7 +506,7 @@ export default function VerifyPage() {
                         </p>
                         <Link
                           to={`/items/${encodeURIComponent(item.itemCode)}`}
-                          className="inline-flex min-h-[40px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-xs font-medium text-white whitespace-nowrap hover:bg-blue-800"
+                          className="ll-btn inline-flex min-h-[40px] items-center justify-center rounded-lg bg-blue-700 px-4 py-2 text-xs font-medium text-white whitespace-nowrap hover:bg-blue-800"
                         >
                           Open Item to Claim
                         </Link>
@@ -507,7 +519,7 @@ export default function VerifyPage() {
 
           {/* Cryptographic Fingerprint Comparison & Blockchain Reference */}
           {fingerprints && blockchain && (
-            <div className="rounded-xl border border-slate-200 bg-white p-6 space-y-5">
+            <div className="ll-card rounded-xl border border-slate-200 bg-white p-6 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-4">
                 <div>
                   <h3 className="font-display text-base font-semibold text-slate-900 flex items-center gap-2">

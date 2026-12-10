@@ -113,19 +113,26 @@ async function run() {
     const contractAddress = await contract.getAddress();
     console.log('Deployed LostLinkRegistry at', contractAddress);
 
+    const tempUploadsDir = path.join(tempDir, 'uploads');
+    const tempPrivateUploadsDir = path.join(tempDir, 'private_uploads');
+    fs.mkdirSync(tempUploadsDir, { recursive: true });
+    fs.mkdirSync(tempPrivateUploadsDir, { recursive: true });
+
     // Configure isolated environment BEFORE importing Express/SQLite modules
     process.env.NODE_ENV = 'test';
     process.env.SQLITE_DB_PATH = tempDbPath;
+    process.env.UPLOADS_DIR = tempUploadsDir;
+    process.env.PRIVATE_UPLOADS_DIR = tempPrivateUploadsDir;
     process.env.JWT_SECRET = 'test_only_ephemeral_jwt_secret_for_blockchain_suite_12345';
     process.env.HARDHAT_RPC_URL = TEST_RPC_URL;
     process.env.BLOCKCHAIN_CHAIN_ID = '31337';
     process.env.CONTRACT_ADDRESS = contractAddress;
 
-    const [{ createApp }, { closeDb }] = await Promise.all([
+    const [{ createApp }, { closeDatabase }] = await Promise.all([
       import('../index.js'),
       import('../config/db.js'),
     ]);
-    closeDbFn = closeDb;
+    closeDbFn = closeDatabase;
 
     const app = await createApp({ withVite: false });
     server = await new Promise((resolve) => {

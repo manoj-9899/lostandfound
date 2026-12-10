@@ -117,42 +117,42 @@ export const ROUTE_META = {
   '/dashboard': {
     breadcrumbs: ['Campus', 'Dashboard'],
     title: 'Dashboard',
-    action: { label: 'Report Item', to: '/report' },
+    action: { label: 'Report Item', shortLabel: 'Report', to: '/report' },
   },
   '/items': {
     breadcrumbs: ['Campus', 'Browse Items'],
     title: 'Browse Campus Items',
-    action: { label: 'Report Item', to: '/report' },
+    action: { label: 'Report Item', shortLabel: 'Report', to: '/report' },
   },
   '/report': {
     breadcrumbs: ['Campus', 'Report Item'],
     title: 'Report Lost or Found Item',
-    action: { label: 'Browse Items', to: '/items' },
+    action: { label: 'Browse Items', shortLabel: 'Browse', to: '/items' },
   },
   '/claims': {
     breadcrumbs: ['Campus', 'My Claims'],
     title: 'My Ownership Claims',
-    action: { label: 'Browse Items', to: '/items' },
+    action: { label: 'Browse Items', shortLabel: 'Browse', to: '/items' },
   },
   '/admin': {
     breadcrumbs: ['Administration', 'Overview'],
     title: 'Admin Overview',
-    action: { label: 'Review Reports', to: '/admin/items' },
+    action: { label: 'Review Reports', shortLabel: 'Reports', to: '/admin/items' },
   },
   '/admin/items': {
     breadcrumbs: ['Administration', 'Review Reports'],
     title: 'Review & Register Reports',
-    action: { label: 'Ownership Claims', to: '/admin/claims' },
+    action: { label: 'Ownership Claims', shortLabel: 'Claims', to: '/admin/claims' },
   },
   '/admin/claims': {
     breadcrumbs: ['Administration', 'Ownership Claims'],
     title: 'Ownership Claims Review',
-    action: { label: 'Review Reports', to: '/admin/items' },
+    action: { label: 'Review Reports', shortLabel: 'Reports', to: '/admin/items' },
   },
   '/admin/users': {
     breadcrumbs: ['Administration', 'Manage Users'],
     title: 'Campus User Directory',
-    action: { label: 'Admin Overview', to: '/admin' },
+    action: { label: 'Admin Overview', shortLabel: 'Overview', to: '/admin' },
   },
 };
 

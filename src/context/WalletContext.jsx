@@ -3,6 +3,7 @@ import {
   useCallback,
   useContext,
   useEffect,
+  useMemo,
   useState,
 } from 'react';
 import { getAddress } from 'ethers';
@@ -240,24 +241,48 @@ export function WalletProvider({ children }) {
       connectedAccount.toLowerCase() !== user.walletAddress.toLowerCase()
   );
 
-  const value = {
-    hasWalletExtension,
-    connectedAccount,
-    walletChainId,
-    contractConfig,
-    loadingConfig,
-    walletBusy,
-    walletError,
-    isWalletVerified,
-    verifiedWalletAddress: isWalletVerified ? user.walletAddress : null,
-    isWrongNetwork,
-    isAccountMismatch,
-    clearWalletError: () => setWalletError(''),
-    refreshConfig,
-    connectAndVerifyWallet,
-    unlinkWallet,
-    executeAdminTx,
-  };
+  const clearWalletError = useCallback(() => {
+    setWalletError('');
+  }, []);
+
+  const value = useMemo(
+    () => ({
+      hasWalletExtension,
+      connectedAccount,
+      walletChainId,
+      contractConfig,
+      loadingConfig,
+      walletBusy,
+      walletError,
+      isWalletVerified,
+      verifiedWalletAddress: isWalletVerified ? user.walletAddress : null,
+      isWrongNetwork,
+      isAccountMismatch,
+      clearWalletError,
+      refreshConfig,
+      connectAndVerifyWallet,
+      unlinkWallet,
+      executeAdminTx,
+    }),
+    [
+      hasWalletExtension,
+      connectedAccount,
+      walletChainId,
+      contractConfig,
+      loadingConfig,
+      walletBusy,
+      walletError,
+      isWalletVerified,
+      user?.walletAddress,
+      isWrongNetwork,
+      isAccountMismatch,
+      clearWalletError,
+      refreshConfig,
+      connectAndVerifyWallet,
+      unlinkWallet,
+      executeAdminTx,
+    ]
+  );
 
   return (
     <WalletContext.Provider value={value}>{children}</WalletContext.Provider>

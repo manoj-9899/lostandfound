@@ -49,15 +49,15 @@ export default function LandingPage() {
               <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:items-center">
                 <Link
                   to="/dashboard"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap transition-colors duration-150 hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                  className="ll-btn group inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg bg-blue-700 px-5 py-2.5 text-sm font-medium text-white whitespace-nowrap hover:bg-blue-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
                 >
                   <span>Open Campus Workspace</span>
-                  <ArrowRight className="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <ArrowRight className="h-4 w-4 shrink-0 transition-transform duration-150 group-hover:translate-x-0.5 motion-reduce:transform-none" aria-hidden="true" />
                 </Link>
 
                 <Link
                   to="/verify"
-                  className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 whitespace-nowrap transition-colors duration-150 hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
+                  className="ll-btn ll-icon inline-flex min-h-[44px] items-center justify-center gap-2 rounded-lg border border-slate-200 bg-white px-5 py-2.5 text-sm font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50 hover:text-slate-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700 focus-visible:ring-offset-2"
                 >
                   <QrCode className="h-4 w-4 shrink-0" aria-hidden="true" />
                   <span>Verify a QR Record</span>
@@ -75,7 +75,7 @@ export default function LandingPage() {
 
             {/* Structured workflow panel */}
             <div className="lg:col-span-5">
-              <div className="h-full rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-7">
+              <div className="ll-card h-full rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-7">
                 <h2 className="font-display text-base font-semibold text-slate-900">
                   How LostLink Works
                 </h2>
@@ -113,7 +113,7 @@ export default function LandingPage() {
         <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
           <Link
             to="/items"
-            className="group rounded-xl border border-slate-200 bg-white p-6 transition-colors duration-150 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="ll-card-interactive ll-icon group rounded-xl border border-slate-200 bg-white p-6 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <Search className="h-5 w-5 text-blue-700" aria-hidden="true" />
             <h2 className="mt-4 font-display text-base font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
@@ -127,7 +127,7 @@ export default function LandingPage() {
 
           <Link
             to="/report"
-            className="group rounded-xl border border-slate-200 bg-white p-6 transition-colors duration-150 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="ll-card-interactive ll-icon group rounded-xl border border-slate-200 bg-white p-6 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <ShieldCheck className="h-5 w-5 text-blue-700" aria-hidden="true" />
             <h2 className="mt-4 font-display text-base font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
@@ -141,7 +141,7 @@ export default function LandingPage() {
 
           <Link
             to="/verify"
-            className="group rounded-xl border border-slate-200 bg-white p-6 transition-colors duration-150 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
+            className="ll-card-interactive ll-icon group rounded-xl border border-slate-200 bg-white p-6 hover:border-blue-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-700"
           >
             <QrCode className="h-5 w-5 text-blue-700" aria-hidden="true" />
             <h2 className="mt-4 font-display text-base font-semibold text-slate-900 group-hover:text-blue-700 transition-colors">
@@ -157,7 +157,7 @@ export default function LandingPage() {
 
       {/* Unified lifecycle table */}
       <section className="mx-auto max-w-7xl px-4 pb-16 sm:px-6 lg:px-8">
-        <div className="rounded-xl border border-slate-200 bg-white overflow-hidden">
+        <div className="ll-card rounded-xl border border-slate-200 bg-white overflow-hidden">
           <div className="border-b border-slate-200 px-6 py-5">
             <h2 className="font-display text-lg font-semibold text-slate-900">
               Unified Item Lifecycle
@@ -180,7 +180,7 @@ export default function LandingPage() {
               </thead>
               <tbody className="divide-y divide-slate-200">
                 {LIFECYCLE_STAGES.map((stage) => (
-                  <tr key={stage.backendStatus} className="hover:bg-slate-50/70">
+                  <tr key={stage.backendStatus} className="transition-colors duration-150 hover:bg-slate-50/70">
                     <td className="px-6 py-3.5 font-mono text-xs font-medium text-slate-900 whitespace-nowrap">
                       {stage.backendStatus}
                     </td>

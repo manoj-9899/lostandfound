@@ -21,10 +21,12 @@ module.exports = {
   networks: {
     hardhat: {
       chainId: 31337,
+      gas: 8000000,
     },
     localhost: {
       url: process.env.HARDHAT_RPC_URL || 'http://127.0.0.1:8545',
       chainId: 31337,
+      gas: 8000000,
     },
   },
 };

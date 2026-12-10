@@ -56,14 +56,18 @@ export default function ItemQrCard({ itemCode, title, compact = false }) {
       className={
         compact
           ? 'border-t border-slate-200 pt-4'
-          : 'rounded-xl border border-slate-200 bg-white p-6'
+          : 'll-card rounded-xl border border-slate-200 bg-white p-6'
       }
     >
       <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
         {/* Scannable QR frame */}
         <div className="flex shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-3 w-[164px] h-[164px]">
           {loading ? (
-            <span className="text-xs text-slate-400">Generating QR...</span>
+            <div
+              role="status"
+              aria-label="Generating verification QR code"
+              className="ll-skeleton h-36 w-36 rounded-md"
+            />
           ) : error ? (
             <span className="text-center text-xs text-red-600">{error}</span>
           ) : (
@@ -71,7 +75,7 @@ export default function ItemQrCard({ itemCode, title, compact = false }) {
               src={qrDataUrl}
               alt={`LostLink verification QR code for ${itemCode}`}
               referrerPolicy="no-referrer"
-              className="h-36 w-36 object-contain"
+              className="ll-fade-in h-36 w-36 object-contain"
             />
           )}
         </div>
@@ -103,7 +107,7 @@ export default function ItemQrCard({ itemCode, title, compact = false }) {
             <a
               href={api.verify.getQrPngUrl(itemCode)}
               download={`LostLink-${itemCode}-QR.png`}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap transition-colors hover:bg-blue-800"
+              className="ll-btn ll-icon inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg bg-blue-700 px-3.5 py-2 text-xs font-medium text-white whitespace-nowrap hover:bg-blue-800"
             >
               <Download className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Download QR PNG</span>
@@ -112,7 +116,7 @@ export default function ItemQrCard({ itemCode, title, compact = false }) {
             <button
               type="button"
               onClick={handleCopy}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 whitespace-nowrap transition-colors hover:bg-slate-50"
+              className="ll-btn ll-icon inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50"
             >
               {copied ? (
                 <>
@@ -129,7 +133,7 @@ export default function ItemQrCard({ itemCode, title, compact = false }) {
 
             <Link
               to={`/verify/${encodeURIComponent(itemCode)}`}
-              className="inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 whitespace-nowrap transition-colors hover:bg-slate-50"
+              className="ll-btn ll-icon inline-flex min-h-[40px] items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-slate-700 whitespace-nowrap hover:bg-slate-50"
             >
               <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               <span>Open Verification Page</span>
